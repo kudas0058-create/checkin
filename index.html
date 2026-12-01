@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="google" content="notranslate">
-<title>ສະແກນເຂົ້າຮຽນ</title>
+<title>ສະແກນເຊັກຊື່</title>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <style>
   *{box-sizing:border-box}
@@ -27,9 +27,10 @@
   #banner .big{font-size:30px;font-weight:700}
   #banner .name{font-size:22px;margin-top:4px}
   #banner .sub{font-size:15px;opacity:.95;margin-top:4px}
-  .pend{background:#2a62c9 !important}.ok{background:#1e9e4a !important}.dup{background:#e08a00 !important}.bad{background:#d33 !important}.gray{background:#666 !important}
+  .pend{background:#2a62c9 !important}.ok{background:#1e9e4a !important}.dup{background:#e08a00 !important}.bad{background:#d33 !important}.gray{background:#666 !important}.late{background:#f2c200 !important;color:#3a2a00 !important}.cancel{background:#7a5af8 !important}
   #log .row{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:8px;margin-bottom:6px;color:#fff;font-size:15px;background:#888}
   #log .row.pending{background:#999}
+  #log .row.late{color:#3a2a00}
   ul{margin:6px 0;padding-left:20px}
   .lv{background:#f4f6fb;border-radius:12px;padding:10px;margin-bottom:8px}
   .lv .n{font-weight:700}.lv .s{color:#444;font-size:14px;margin-top:2px}.lv .t{color:#777;font-size:12px;margin-top:2px}
@@ -64,6 +65,9 @@
   .ab{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:9px 12px;margin-top:7px}.ab .c{width:58px;font-weight:700;font-size:14px}.ab .nm{flex:1;font-size:14px}
   .ab.lvr{background:#f1f5fd}.tag{font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap}.t-ab{background:#fde4e1;color:#9b1c12}.t-lv{background:#e0e9fb;color:#1e3a8a}
   .info{background:#fff4e0;color:#7a3a0a;border-radius:14px;padding:10px 12px;font-size:13px;margin-bottom:8px}
+  button.tick{background:#fff;color:#222;border:2px solid #cfd8ea;font-weight:700;font-size:16px;text-align:left;margin:0 0 10px}
+  button.tick.on{background:#ede9fe;border-color:#7a5af8;color:#4c1d95}
+  .t-late{background:#fff3bf;color:#7a5a00}
   button.cp{background:#fff;color:#2a62c9;border:2px solid #2a62c9;font-weight:700}
 </style>
 </head>
@@ -72,11 +76,11 @@
 <div id="setup" class="wrap setup">
   <h1 class="ttl">ລະບົບສະແກນເຂົ້າຮຽນ</h1>
   <div class="card">
-    <label>DI</label>
+    <label>ID</label>
     <input id="code" inputmode="numeric" autocomplete="username" placeholder="ລະຫັດຂອງທ່ານ">
     <label>ລະຫັດຜ່ານ</label>
     <input id="pass" type="password" inputmode="numeric" autocomplete="current-password" placeholder="ລະຫັດຜ່ານສ່ວນຕົວ">
-    <button id="start">ເຂົ້າສູ່ລະບົບ</button>
+    <button id="start">ເລີ່ມສະແກນ</button>
     <button id="forget" class="link" type="button">ລ້າງຂໍ້ມູນທີ່ຈື່ໄວ້</button>
     <div id="msg" class="err"></div>
   </div>
@@ -86,13 +90,14 @@
 <div id="scan" class="wrap hidden">
  <div id="vScan">
   <div class="card top">
-    <div><div id="period"><b>ພ້ອມສະແກນ</b></div><div>ສະແກນແລ້ວ <b id="count">0</b> ຄົນ (ຮອບນີ້)</div></div>
+    <div><div id="period"><b>ພ້ອມສະແກນ</b></div><div>ເຊັກຊື່ແລ້ວ <b id="count">0</b> ຄົນ (ຮອບນີ້)</div></div>
   </div>
   <div id="reader"></div>
   <button class="sec" id="flip" style="margin-top:8px">🔄 ສະຫຼັບກ້ອງ</button>
   <div id="camMsg"></div>
-  <div id="banner"><div class="big">ພ້ອມສະແກນ</div><div class="sub">ສະແກນໄດ້ເທື່ອລະຄົນ</div></div>
-  <button class="red" id="stop" style="margin-top:0">ຢຸດສະແກນ</button>
+  <div id="banner"><div class="big">ພ້ອມສະແກນ</div><div class="sub">ສ່ອງ QR ຂອງນັກຮຽນໄດ້ເທື່ອລະຄົນເລີຍ</div></div>
+  <button class="sec" id="tcQuick" type="button" style="margin-top:0">☐ ອາຈານບໍ່ມາສອນ? ກົດບ່ອນນີ້</button>
+  <button class="red" id="stop" style="margin-top:8px">ຢຸດສະແກນ</button>
   <div id="log" style="margin-top:12px"></div>
  </div>
  <div id="vAbs" class="hidden">
@@ -117,7 +122,7 @@ function load(k){ try { return localStorage.getItem(k) || ''; } catch(e){ return
 function save(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
 
 // <<< ວາງລິ້ງ Apps Script (/exec) ຂອງທ່ານຢູ່ບ່ອນນີ້ ບ່ອນດຽວ ແລ້ວນັກຮຽນ/ຫົວໜ້າບໍ່ຕ້ອງໃສ່ລິ້ງອີກ
-var API_URL = 'https://script.google.com/macros/s/AKfycbyzNU6LE5y_EvAE742CITsHJPuYEYCPZKedQpX1V7q5LodGthuVbd0T14f0BnDXXIBHhg/exec';
+var API_URL = 'PASTE_EXEC_URL_HERE';
 
 $('code').value = load('lcode');
 $('pass').value = load('lpass');
@@ -429,9 +434,15 @@ function finish(row, code, r){
 
   if (r.status === 'ok'){
     count++; $('count').textContent = count;
-    row.el.className = 'row ok'; row.a.textContent = '✓ ' + r.name;
-    banner('ok', '✓ ມາຮຽນ', r.name, r.subject + '  ' + r.label);
-    beep(880, 120); vib(80);
+    if (r.late){
+      row.el.className = 'row late'; row.a.textContent = '⏰ ' + r.name + ' (ມາຊ້າ)';
+      banner('late', '⏰ ມາຊ້າ', r.name, r.subject + '  ' + r.label);
+      beep(660, 160); vib([80, 40, 80]);
+    } else {
+      row.el.className = 'row ok'; row.a.textContent = '✓ ' + r.name;
+      banner('ok', '✓ ມາຮຽນ', r.name, r.subject + '  ' + r.label);
+      beep(880, 120); vib(80);
+    }
   } else if (r.status === 'dup'){
     row.el.className = 'row dup'; row.a.textContent = 'ສະແກນແລ້ວ ' + r.name;
     banner('dup', 'ສະແກນແລ້ວ', r.name, 'ຄາບນີ້ເຊັກຊື່ໄປແລ້ວ');
@@ -446,6 +457,11 @@ function finish(row, code, r){
     $('period').innerHTML = '<b>ຕອນນີ້ບໍ່ມີຄາບຮຽນ</b>';
     banner('gray', 'ບໍ່ມີຄາບຮຽນ', '', 'ຕອນນີ້ບໍ່ແມ່ນເວລາຮຽນຕາມຕາຕະລາງ');
     beep(300, 200);
+  } else if (r.status === 'canceled'){
+    delete seen[code];
+    row.el.className = 'row gray'; row.a.textContent = 'ອາຈານບໍ່ມາສອນ (ງົດສອນ) — ບໍ່ບັນທຶກ';
+    banner('cancel', 'ງົດສອນ', '', 'ຄາບນີ້ຖືກຕິກວ່າອາຈານບໍ່ມາສອນ ບໍ່ບັນທຶກການສະແກນ');
+    beep(300, 200); vib(200);
   } else if (r.status === 'badtoken'){
     stopCamera('ໝົດເວລາເຂົ້າລະບົບ ກະລຸນາເຂົ້າໃໝ່');
   } else {
@@ -565,6 +581,17 @@ function fallbackCopy(t){
   var x = document.createElement('textarea'); x.value = t; x.style.position = 'fixed'; x.style.opacity = '0';
   document.body.appendChild(x); x.select(); try { document.execCommand('copy'); } catch(e){} document.body.removeChild(x);
 }
+function setCancel(per, date, on){
+  var msg = on
+    ? 'ຢືນຢັນ: ຄາບ ' + per.subject + ' ' + per.label + ' — ອາຈານບໍ່ມາສອນ?\n\nຄາບນີ້ຈະບໍ່ນັບ: ບໍ່ມີໃຜຂາດ ແລະ ການສະແກນທີ່ມີແລ້ວຈະບໍ່ນັບ'
+    : 'ຍົກເລີກ "ອາຈານບໍ່ມາສອນ" ຂອງຄາບນີ້? (ກັບໄປນັບຕາມປົກກະຕິ)';
+  if (!window.confirm(msg)) return;
+  api({ api: 'cancel', date: date, label: per.label, on: on ? '1' : '0' }).then(function(r){
+    if (r.status === 'badtoken'){ stopCamera('ໝົດເວລາເຂົ້າລະບົບ ກະລຸນາເຂົ້າໃໝ່'); return; }
+    if (r.status !== 'ok'){ window.alert('ບັນທຶກບໍ່ສຳເລັດ ກະລຸນາລອງໃໝ່'); }
+    loadAbs();
+  }).catch(function(){ window.alert('ເຊື່ອມຕໍ່ບໍ່ໄດ້ ກະລຸນາລອງໃໝ່'); });
+}
 function renderAbs(r){
   $('dLab').textContent = fmtD(r.date);
   $('dNext').disabled = r.date >= r.today;
@@ -578,9 +605,19 @@ function renderAbs(r){
     chips.appendChild(c);
   });
   box.appendChild(chips);
+  var per = r.periods[r.idx];
+  // ຕິກ: ອາຈານບໍ່ມາສອນ
+  var tc = mk('button', 'tick' + (r.canceled ? ' on' : ''), (r.canceled ? '☑' : '☐') + '  ອາຈານບໍ່ມາສອນຄາບນີ້');
+  tc.type = 'button';
+  tc.onclick = function(){ setCancel(per, r.date, !r.canceled); };
+  box.appendChild(tc);
+  if (r.canceled){
+    box.appendChild(mk('div', 'info', 'ຄາບນີ້ງົດສອນ — ບໍ່ນັບເປັນຄາບຮຽນ ບໍ່ມີໃຜຂາດ ແລະ ຈະບໍ່ບັນທຶກການສະແກນ'));
+    return;
+  }
   if (!r.started) box.appendChild(mk('div', 'info', 'ຄາບນີ້ຍັງບໍ່ເລີ່ມ — ລາຍຊື່ນີ້ຍັງບໍ່ແມ່ນຄົນຂາດຈິງ'));
   var tri = mk('div', 'tri');
-  [['ຂາດ', r.absent.length, '#b42318'], ['ມາ', r.here, '#15803d'], ['ລາ', r.leave.length, '#1e3a8a']].forEach(function(x){
+  [['ຂາດ', r.absent.length, '#b42318'], ['ມາ', r.here, '#15803d'], ['ມາຊ້າ', r.late.length, '#a16207'], ['ລາ', r.leave.length, '#1e3a8a']].forEach(function(x){
     var d = mk('div', '', x[0]); var b = mk('b', '', x[1]); b.style.color = x[2]; d.insertBefore(b, d.firstChild); tri.appendChild(d);
   });
   box.appendChild(tri);
@@ -592,13 +629,13 @@ function renderAbs(r){
     });
   };
   addRows(r.absent, '', 't-ab', 'ຂາດ');
+  addRows(r.late, '', 't-late', 'ມາຊ້າ');
   addRows(r.leave, ' lvr', 't-lv', 'ລາ (ອະນຸມັດ)');
-  if (!r.absent.length && !r.leave.length) box.appendChild(mk('div', 'card', 'ບໍ່ມີຄົນຂາດໃນຄາບນີ້ 🎉'));
-  var per = r.periods[r.idx];
+  if (!r.absent.length && !r.leave.length && !r.late.length) box.appendChild(mk('div', 'card', 'ບໍ່ມີຄົນຂາດໃນຄາບນີ້ 🎉'));
   var btn = mk('button', 'cp', 'ກ໊ອບລາຍຊື່ຄົນຂາດ ໄປສົ່ງໃຫ້ອາຈານ');
   btn.type = 'button';
   btn.onclick = function(){
-    var t = 'ຂາດຮຽນ · ' + per.subject + ' ' + per.label + ' · ' + fmtD(r.date) + '\n' + 'ຂາດ ' + r.absent.length + ' / ມາ ' + r.here + ' / ລາ ' + r.leave.length + '\n';
+    var t = 'ຂາດຮຽນ · ' + per.subject + ' ' + per.label + ' · ' + fmtD(r.date) + '\n' + 'ຂາດ ' + r.absent.length + ' / ມາ ' + r.here + ' / ມາຊ້າ ' + r.late.length + ' / ລາ ' + r.leave.length + '\n';
     r.absent.forEach(function(s, i){ t += (i + 1) + '. ' + s[1] + ' (' + s[0] + ')\n'; });
     copyText(t, btn);
   };
@@ -606,6 +643,8 @@ function renderAbs(r){
 }
 $('dPrev').onclick = function(){ if (abs.date){ abs.date = shiftDate(abs.date, -1); abs.idx = -1; loadAbs(); } };
 $('dNext').onclick = function(){ if (abs.date && abs.last && abs.date < abs.last.today){ abs.date = shiftDate(abs.date, 1); abs.idx = -1; loadAbs(); } };
+
+$('tcQuick').onclick = function(){ abs.date = ''; abs.idx = -1; showTab('Abs'); };
 
 // ---- ຈື່ລະຫັດໄວ້ ເປີດແອັບມາແລ້ວເຂົ້າສະແກນເອງ ----
 document.addEventListener('click', function(){ beepInit(); try { if (ac && ac.state === 'suspended') ac.resume(); } catch(e){} }, { once: true });
