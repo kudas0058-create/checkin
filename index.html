@@ -68,6 +68,14 @@
   button.tick{background:#fff;color:#222;border:2px solid #cfd8ea;font-weight:700;font-size:16px;text-align:left;margin:0 0 10px}
   button.tick.on{background:#ede9fe;border-color:#7a5af8;color:#4c1d95}
   .t-late{background:#fff3bf;color:#7a5a00}
+  .t-wait{background:#e8ecf4;color:#444}
+  .ab .addb{width:auto;margin:0;padding:6px 12px;border-radius:99px;background:#2a62c9;color:#fff;font-size:13px;font-weight:700}
+  .card.live{padding:12px 14px;margin-bottom:8px}.card.live .lh{display:flex;justify-content:space-between;align-items:center;font-size:15px}
+  .bar{height:10px;border-radius:99px;background:#dfe5f1;overflow:hidden;margin:8px 0 6px}.bar i{display:block;height:100%;background:#22a05a;border-radius:99px}
+  .sm2{font-size:12.5px;color:#444}
+  #mdl{position:fixed;inset:0;background:rgba(15,25,50,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+  #mdl .mbox{background:#fff;width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:18px 16px 24px}
+  #mdl .mt{font-size:19px;font-weight:800;margin-bottom:6px}
   button.cp{background:#fff;color:#2a62c9;border:2px solid #2a62c9;font-weight:700}
 </style>
 </head>
@@ -76,9 +84,9 @@
 <div id="setup" class="wrap setup">
   <h1 class="ttl">ລະບົບສະແກນເຂົ້າຮຽນ</h1>
   <div class="card">
-    <label>ID</label>
+    <label>ລະຫັດ</label>
     <input id="code" inputmode="numeric" autocomplete="username" placeholder="ລະຫັດຂອງທ່ານ">
-    <label>ລະຫັດຜ່ານ</label>
+    <label>ລະຫັດຜ່ານພິເສດ</label>
     <input id="pass" type="password" inputmode="numeric" autocomplete="current-password" placeholder="ລະຫັດຜ່ານສ່ວນຕົວ">
     <button id="start">ເລີ່ມສະແກນ</button>
     <button id="forget" class="link" type="button">ລ້າງຂໍ້ມູນທີ່ຈື່ໄວ້</button>
@@ -433,6 +441,7 @@ function finish(row, code, r){
   if (r.subject){ $('period').innerHTML = ''; var bb = document.createElement('b'); bb.textContent = r.subject + '  ' + r.label; $('period').appendChild(bb); }
 
   if (r.status === 'ok'){
+    abs.days = {};
     count++; $('count').textContent = count;
     if (r.late){
       row.el.className = 'row late'; row.a.textContent = '⏰ ' + r.name + ' (ມາຊ້າ)';
@@ -546,30 +555,51 @@ function showTab(t){
       else if (scanner.getState && scanner.getState() === 2) scanner.pause(true);
     }
   } catch(e){}
-  if (t === 'Abs') loadAbs();
+  if (t === 'Abs'){ loadAbs(); startAbsTimer(); } else stopAbsTimer();
   if (t === 'Leave'){ $('leaveBox').textContent = 'ກຳລັງໂຫຼດ...'; loadLeave().then(renderLeave); }
 }
 Array.prototype.forEach.call(document.querySelectorAll('#nav .nb'), function(b){
   b.onclick = function(){ showTab(b.getAttribute('data-t')); };
 });
 
-// ---- ສະຫຼຸບຄົນຂາດລາຍຄາບ ----
-var abs = { date: '', idx: -1, last: null };
+// ---- ສະຫຼຸບຄົນຂາດລາຍຄາບ (ໄວ: ໂຫຼດທັງມື້ເທື່ອດຽວ + ເກັບແຄຊ + ສະຫຼັບຄາບທັນທີ) ----
+var abs = { date: '', idx: -1, days: {}, shown: '', timer: null };
 function shiftDate(ymd, n){
   var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd);
   var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3] + n));
   return d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2);
 }
-function loadAbs(){
-  var box = $('absBody');
-  if (!abs.last) box.textContent = 'ກຳລັງໂຫຼດ...';
-  api({ api: 'absent', date: abs.date, idx: abs.idx }).then(function(r){
-    if (r.status === 'badtoken'){ stopCamera('ໝົດເວລາເຂົ້າລະບົບ ກະລຸນາເຂົ້າໃໝ່'); return; }
-    if (r.status !== 'ok'){ box.textContent = 'ໂຫຼດບໍ່ສຳເລັດ'; return; }
-    abs.last = r; abs.date = r.date; abs.idx = r.idx;
-    renderAbs(r);
-  }).catch(function(){ box.textContent = 'ໂຫຼດບໍ່ສຳເລັດ ກວດອິນເຕີເນັດ'; });
+function dayTtl(r){ return r.date === r.today ? 20000 : 300000; }
+function fetchDay(key){
+  return api({ api: 'absentDay', date: key }).then(function(r){
+    if (r.status === 'badtoken'){ stopCamera('ໝົດເວລາເຂົ້າລະບົບ ກະລຸນາເຂົ້າໃໝ່'); return null; }
+    if (r.status !== 'ok') return null;
+    r._at = Date.now();
+    abs.days[key] = abs.days[r.date] = { at: Date.now(), data: r };
+    return r;
+  });
 }
+function loadAbs(force){
+  var key = abs.date, c = abs.days[key];
+  if (c) showDay(c.data); else $('absBody').textContent = 'ກຳລັງໂຫຼດ...';     // ສະແດງຂອງເກົ່າທັນທີ
+  if (c && !force && Date.now() - c.at < dayTtl(c.data)) return;
+  fetchDay(key).then(function(r){
+    if (!r){ if (!c) $('absBody').textContent = 'ໂຫຼດບໍ່ສຳເລັດ'; return; }
+    if (curTab === 'Abs' && (abs.date === key || abs.date === r.date)) showDay(r);
+    var prev = shiftDate(r.date, -1);                         // ໂຫຼດມື້ກ່ອນລ່ວງໜ້າ ກົດ ◀ ແລ້ວເຫັນທັນທີ
+    if (!abs.days[prev]) setTimeout(function(){ fetchDay(prev).catch(function(){}); }, 800);
+  }).catch(function(){ if (!c) $('absBody').textContent = 'ໂຫຼດບໍ່ສຳເລັດ ກວດອິນເຕີເນັດ'; });
+}
+function showDay(r){
+  if (abs.shown !== r.date || abs.idx < 0 || abs.idx >= r.periods.length){ abs.idx = r.idx; }
+  abs.shown = r.date; abs.date = r.date;
+  renderAbs(r);
+}
+function startAbsTimer(){
+  stopAbsTimer();
+  abs.timer = setInterval(function(){ if (curTab === 'Abs' && !document.hidden) loadAbs(true); }, 20000);
+}
+function stopAbsTimer(){ clearInterval(abs.timer); abs.timer = null; }
 function copyText(t, btn){
   var done = function(){ var o = btn.textContent; btn.textContent = '✓ ກ໊ອບແລ້ວ'; setTimeout(function(){ btn.textContent = o; }, 1800); };
   try {
@@ -581,46 +611,107 @@ function fallbackCopy(t){
   var x = document.createElement('textarea'); x.value = t; x.style.position = 'fixed'; x.style.opacity = '0';
   document.body.appendChild(x); x.select(); try { document.execCommand('copy'); } catch(e){} document.body.removeChild(x);
 }
-function setCancel(per, date, on){
+function setCancel(per, r, on){
   var msg = on
     ? 'ຢືນຢັນ: ຄາບ ' + per.subject + ' ' + per.label + ' — ອາຈານບໍ່ມາສອນ?\n\nຄາບນີ້ຈະບໍ່ນັບ: ບໍ່ມີໃຜຂາດ ແລະ ການສະແກນທີ່ມີແລ້ວຈະບໍ່ນັບ'
     : 'ຍົກເລີກ "ອາຈານບໍ່ມາສອນ" ຂອງຄາບນີ້? (ກັບໄປນັບຕາມປົກກະຕິ)';
   if (!window.confirm(msg)) return;
-  api({ api: 'cancel', date: date, label: per.label, on: on ? '1' : '0' }).then(function(r){
-    if (r.status === 'badtoken'){ stopCamera('ໝົດເວລາເຂົ້າລະບົບ ກະລຸນາເຂົ້າໃໝ່'); return; }
-    if (r.status !== 'ok'){ window.alert('ບັນທຶກບໍ່ສຳເລັດ ກະລຸນາລອງໃໝ່'); }
-    loadAbs();
-  }).catch(function(){ window.alert('ເຊື່ອມຕໍ່ບໍ່ໄດ້ ກະລຸນາລອງໃໝ່'); });
+  per.canceled = on; renderAbs(r);                            // ປ່ຽນໜ້າຈໍທັນທີ ແລ້ວຄ່ອຍບັນທຶກ
+  api({ api: 'cancel', date: r.date, label: per.label, on: on ? '1' : '0' }).then(function(x){
+    if (x.status === 'badtoken'){ stopCamera('ໝົດເວລາເຂົ້າລະບົບ ກະລຸນາເຂົ້າໃໝ່'); return; }
+    if (x.status !== 'ok') window.alert('ບັນທຶກບໍ່ສຳເລັດ ກະລຸນາລອງໃໝ່');
+    abs.days = {}; loadAbs(true);
+  }).catch(function(){ window.alert('ເຊື່ອມຕໍ່ບໍ່ໄດ້ ກະລຸນາລອງໃໝ່'); abs.days = {}; loadAbs(true); });
+}
+// ເພີ່ມການມາຮຽນດ້ວຍມື (ສະແກນບໍ່ໄດ້)
+var REASONS = ['ມືຖືເສຍ', 'ກ້ອງບໍ່ຕິດ', 'ລືມສະແກນ', 'ອື່ນໆ'];
+function openManual(stu, per, r){
+  var old = $('mdl'); if (old) old.remove();
+  var pick = REASONS[0];
+  var ov = mk('div', ''); ov.id = 'mdl';
+  var box = mk('div', 'mbox');
+  box.appendChild(mk('div', 'mt', 'ເພີ່ມການມາຮຽນດ້ວຍມື'));
+  box.appendChild(mk('div', 'sm2', stu[1] + ' (' + stu[0] + ')'));
+  box.appendChild(mk('div', 'sm2', per.subject + ' ' + per.label + ' · ' + fmtD(r.date)));
+  var chips = mk('div', 'chips'); chips.style.flexWrap = 'wrap';
+  var btns = [];
+  REASONS.forEach(function(t){
+    var c = mk('button', 'chip' + (t === pick ? ' on' : ''), t); c.type = 'button';
+    c.onclick = function(){ pick = t; btns.forEach(function(x){ x.classList.toggle('on', x.textContent === t); }); };
+    btns.push(c); chips.appendChild(c);
+  });
+  box.appendChild(chips);
+  var ok = mk('button', '', 'ບັນທຶກ: ' + stu[1] + ' ມາຮຽນ'); ok.type = 'button';
+  var no = mk('button', 'sec', 'ຍົກເລີກ'); no.type = 'button';
+  no.onclick = function(){ ov.remove(); };
+  ok.onclick = function(){
+    ok.disabled = true; ok.textContent = 'ກຳລັງບັນທຶກ...';
+    api({ api: 'manualAdd', date: r.date, label: per.label, pcode: stu[0], reason: pick }).then(function(x){
+      ov.remove();
+      if (x.status === 'badtoken'){ stopCamera('ໝົດເວລາເຂົ້າລະບົບ ກະລຸນາເຂົ້າໃໝ່'); return; }
+      if (x.status === 'ok' || x.status === 'dup'){
+        per.absent = per.absent.filter(function(s){ return s[0] !== stu[0]; });
+        if (x.status === 'ok') per.here++;
+        renderAbs(r);
+      } else window.alert(x.status === 'canceled' ? 'ຄາບນີ້ງົດສອນ' : 'ບັນທຶກບໍ່ສຳເລັດ ກະລຸນາລອງໃໝ່');
+      abs.days = {}; loadAbs(true);
+    }).catch(function(){ ov.remove(); window.alert('ເຊື່ອມຕໍ່ບໍ່ໄດ້ ກະລຸນາລອງໃໝ່'); });
+  };
+  box.appendChild(ok); box.appendChild(no);
+  ov.appendChild(box); ov.onclick = function(e){ if (e.target === ov) ov.remove(); };
+  document.body.appendChild(ov);
 }
 function renderAbs(r){
   $('dLab').textContent = fmtD(r.date);
   $('dNext').disabled = r.date >= r.today;
   var box = $('absBody'); box.innerHTML = '';
   if (!r.periods.length){ box.appendChild(mk('div', 'card', 'ມື້ນີ້ບໍ່ມີຄາບຮຽນ')); return; }
+  var per = r.periods[abs.idx];
   var chips = mk('div', 'chips');
   r.periods.forEach(function(p, i){
-    var c = mk('button', 'chip' + (i === r.idx ? ' on' : ''), p.label.slice(0, 5) + ' ' + p.subject);
+    var c = mk('button', 'chip' + (i === abs.idx ? ' on' : ''), p.label.slice(0, 5) + ' ' + p.subject);
     c.type = 'button';
-    c.onclick = function(){ abs.idx = i; loadAbs(); };
+    c.onclick = function(){ abs.idx = i; renderAbs(r); };       // ສະຫຼັບຄາບທັນທີ ບໍ່ຕ້ອງລໍຖ້າເຊີບເວີ
     chips.appendChild(c);
   });
   box.appendChild(chips);
-  var per = r.periods[r.idx];
-  // ຕິກ: ອາຈານບໍ່ມາສອນ
-  var tc = mk('button', 'tick' + (r.canceled ? ' on' : ''), (r.canceled ? '☑' : '☐') + '  ອາຈານບໍ່ມາສອນຄາບນີ້');
+  var tc = mk('button', 'tick' + (per.canceled ? ' on' : ''), (per.canceled ? '☑' : '☐') + '  ອາຈານບໍ່ມາສອນຄາບນີ້');
   tc.type = 'button';
-  tc.onclick = function(){ setCancel(per, r.date, !r.canceled); };
+  tc.onclick = function(){ setCancel(per, r, !per.canceled); };
   box.appendChild(tc);
-  if (r.canceled){
+  if (per.canceled){
     box.appendChild(mk('div', 'info', 'ຄາບນີ້ງົດສອນ — ບໍ່ນັບເປັນຄາບຮຽນ ບໍ່ມີໃຜຂາດ ແລະ ຈະບໍ່ບັນທຶກການສະແກນ'));
     return;
   }
-  if (!r.started) box.appendChild(mk('div', 'info', 'ຄາບນີ້ຍັງບໍ່ເລີ່ມ — ລາຍຊື່ນີ້ຍັງບໍ່ແມ່ນຄົນຂາດຈິງ'));
+  var nowEst = r.nowMin + Math.floor((Date.now() - (r._at || Date.now())) / 60000);
+  var live = r.date === r.today && nowEst >= per.openMin && nowEst <= per.closeMin;
+  if (!per.started) box.appendChild(mk('div', 'info', 'ຄາບນີ້ຍັງບໍ່ເລີ່ມ — ລາຍຊື່ນີ້ຍັງບໍ່ແມ່ນຄົນຂາດຈິງ'));
+  if (live){
+    var done = per.here + per.late.length, tot = r.total, pc = tot ? Math.round(done * 100 / tot) : 0;
+    var left = per.closeMin - nowEst;
+    var lc = mk('div', 'card live');
+    var hd = mk('div', 'lh'); hd.appendChild(mk('b', '', 'ສະແກນແລ້ວ ' + done + ' / ' + tot)); hd.appendChild(mk('span', 'sm2', pc + '%'));
+    lc.appendChild(hd);
+    var bar = mk('div', 'bar'); var fill = mk('i', ''); fill.style.width = pc + '%'; bar.appendChild(fill); lc.appendChild(bar);
+    var cd = mk('div', 'sm2', left > 0 ? 'ປິດສະແກນໃນອີກ ' + left + ' ນາທີ' : 'ປິດສະແກນແລ້ວ');
+    if (left <= 15) cd.style.color = '#b42318';
+    lc.appendChild(cd);
+    box.appendChild(lc);
+  }
   var tri = mk('div', 'tri');
-  [['ຂາດ', r.absent.length, '#b42318'], ['ມາ', r.here, '#15803d'], ['ມາຊ້າ', r.late.length, '#a16207'], ['ລາ', r.leave.length, '#1e3a8a']].forEach(function(x){
+  [[live ? 'ຍັງບໍ່ສະແກນ' : 'ຂາດ', per.absent.length, '#b42318'], ['ມາ', per.here, '#15803d'], ['ມາຊ້າ', per.late.length, '#a16207'], ['ລາ', per.leave.length, '#1e3a8a']].forEach(function(x){
     var d = mk('div', '', x[0]); var b = mk('b', '', x[1]); b.style.color = x[2]; d.insertBefore(b, d.firstChild); tri.appendChild(d);
   });
   box.appendChild(tri);
+  per.absent.forEach(function(s){
+    var row = mk('div', 'ab');
+    row.appendChild(mk('span', 'c', s[0])); row.appendChild(mk('span', 'nm', s[1]));
+    row.appendChild(mk('span', 'tag ' + (live ? 't-wait' : 't-ab'), live ? 'ຍັງບໍ່ສະແກນ' : 'ຂາດ'));
+    var add = mk('button', 'addb', '+ ມາ'); add.type = 'button'; add.title = 'ເພີ່ມການມາຮຽນດ້ວຍມື';
+    add.onclick = function(){ openManual(s, per, r); };
+    row.appendChild(add);
+    box.appendChild(row);
+  });
   var addRows = function(list, cls, tagCls, tag){
     list.forEach(function(s){
       var row = mk('div', 'ab' + cls);
@@ -628,23 +719,25 @@ function renderAbs(r){
       box.appendChild(row);
     });
   };
-  addRows(r.absent, '', 't-ab', 'ຂາດ');
-  addRows(r.late, '', 't-late', 'ມາຊ້າ');
-  addRows(r.leave, ' lvr', 't-lv', 'ລາ (ອະນຸມັດ)');
-  if (!r.absent.length && !r.leave.length && !r.late.length) box.appendChild(mk('div', 'card', 'ບໍ່ມີຄົນຂາດໃນຄາບນີ້ 🎉'));
-  var btn = mk('button', 'cp', 'ກ໊ອບລາຍຊື່ຄົນຂາດ ໄປສົ່ງໃຫ້ອາຈານ');
+  addRows(per.late, '', 't-late', 'ມາຊ້າ');
+  addRows(per.leave, ' lvr', 't-lv', 'ລາ (ອະນຸມັດ)');
+  if (!per.absent.length && !per.leave.length && !per.late.length) box.appendChild(mk('div', 'card', 'ບໍ່ມີຄົນຂາດໃນຄາບນີ້ 🎉'));
+  var btn = mk('button', 'cp', live ? 'ກ໊ອບລາຍຊື່ຄົນທີ່ຍັງບໍ່ສະແກນ ໄປໂພສໃນກຸ່ມ' : 'ກ໊ອບລາຍຊື່ຄົນຂາດ ໄປສົ່ງໃຫ້ອາຈານ');
   btn.type = 'button';
   btn.onclick = function(){
-    var t = 'ຂາດຮຽນ · ' + per.subject + ' ' + per.label + ' · ' + fmtD(r.date) + '\n' + 'ຂາດ ' + r.absent.length + ' / ມາ ' + r.here + ' / ມາຊ້າ ' + r.late.length + ' / ລາ ' + r.leave.length + '\n';
-    r.absent.forEach(function(s, i){ t += (i + 1) + '. ' + s[1] + ' (' + s[0] + ')\n'; });
+    var t = (live ? 'ຍັງບໍ່ໄດ້ສະແກນ' : 'ຂາດຮຽນ') + ' · ' + per.subject + ' ' + per.label + ' · ' + fmtD(r.date) + '\n' + 'ຂາດ ' + per.absent.length + ' / ມາ ' + per.here + ' / ມາຊ້າ ' + per.late.length + ' / ລາ ' + per.leave.length + '\n';
+    per.absent.forEach(function(s, i){ t += (i + 1) + '. ' + s[1] + ' (' + s[0] + ')\n'; });
     copyText(t, btn);
   };
   box.appendChild(btn);
 }
 $('dPrev').onclick = function(){ if (abs.date){ abs.date = shiftDate(abs.date, -1); abs.idx = -1; loadAbs(); } };
-$('dNext').onclick = function(){ if (abs.date && abs.last && abs.date < abs.last.today){ abs.date = shiftDate(abs.date, 1); abs.idx = -1; loadAbs(); } };
+$('dNext').onclick = function(){
+  var c = abs.days[abs.date];
+  if (abs.date && c && abs.date < c.data.today){ abs.date = shiftDate(abs.date, 1); abs.idx = -1; loadAbs(); }
+};
 
-$('tcQuick').onclick = function(){ abs.date = ''; abs.idx = -1; showTab('Abs'); };
+$('tcQuick').onclick = function(){ abs.date = ''; abs.idx = -1; abs.shown = ''; showTab('Abs'); };
 
 // ---- ຈື່ລະຫັດໄວ້ ເປີດແອັບມາແລ້ວເຂົ້າສະແກນເອງ ----
 document.addEventListener('click', function(){ beepInit(); try { if (ac && ac.state === 'suspended') ac.resume(); } catch(e){} }, { once: true });
