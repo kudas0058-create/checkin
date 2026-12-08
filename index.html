@@ -76,6 +76,13 @@
   #mdl{position:fixed;inset:0;background:rgba(15,25,50,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
   #mdl .mbox{background:#fff;width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:18px 16px 24px}
   #mdl .mt{font-size:19px;font-weight:800;margin-bottom:6px}
+  #log .row .ux{width:30px;height:30px;margin:-3px 0 -3px 4px;padding:0;border-radius:50%;background:rgba(255,255,255,.9);color:#9b1c12;font-size:14px;font-weight:800;flex:none}
+  #log .row.undone{text-decoration:line-through;opacity:.7}
+  .mrow{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:10px 12px;margin-top:7px}.mrow .c{width:58px;font-weight:700;font-size:13.5px}.mrow .nm{flex:1;font-size:14px}
+  .t-mok{background:#dff3e6;color:#14532d}
+  #mdl .big4{display:flex;gap:8px;margin:10px 0}#mdl .big4 div{flex:1;background:#f3f6fc;border-radius:14px;padding:8px 2px;text-align:center;font-size:12px;color:#444}#mdl .big4 b{display:block;font-size:24px}
+  #mdl .sbj{display:flex;justify-content:space-between;align-items:center;background:#f3f6fc;border-radius:12px;padding:8px 12px;margin-top:6px;font-size:14px}
+  #mdl .scr{max-height:62vh;overflow-y:auto}
   button.cp{background:#fff;color:#2a62c9;border:2px solid #2a62c9;font-weight:700}
 </style>
 </head>
@@ -84,9 +91,9 @@
 <div id="setup" class="wrap setup">
   <h1 class="ttl">ລະບົບສະແກນເຂົ້າຮຽນ</h1>
   <div class="card">
-    <label>ລະຫັດ</label>
+    <label>ID</label>
     <input id="code" inputmode="numeric" autocomplete="username" placeholder="ລະຫັດຂອງທ່ານ">
-    <label>ລະຫັດຜ່ານພິເສດ</label>
+    <label>ລະຫັດຜ່ານ</label>
     <input id="pass" type="password" inputmode="numeric" autocomplete="current-password" placeholder="ລະຫັດຜ່ານສ່ວນຕົວ">
     <button id="start">ເລີ່ມສະແກນ</button>
     <button id="forget" class="link" type="button">ລ້າງຂໍ້ມູນທີ່ຈື່ໄວ້</button>
@@ -113,6 +120,11 @@
     <div class="dnav"><button id="dPrev" aria-label="ມື້ກ່ອນ">◀</button><span class="dlab" id="dLab"></span><button id="dNext" aria-label="ມື້ຕໍ່ໄປ">▶</button></div></div>
   <div id="absBody"></div>
  </div>
+ <div id="vMem" class="hidden">
+  <div class="vh"><h2>ສະມາຊິກ</h2><span class="dlab" id="memCount"></span></div>
+  <input id="memQ" type="search" placeholder="🔍 ຄົ້ນຫາຊື່ ຫຼື ລະຫັດ" autocomplete="off" style="margin-bottom:8px">
+  <div id="memBody"></div>
+ </div>
  <div id="vLeave" class="hidden">
   <div class="vh"><h2>ຄຳຂໍລາ</h2></div>
   <div id="leaveBox"></div>
@@ -120,6 +132,7 @@
  <nav id="nav">
   <button class="nb on" data-t="Scan"><svg viewBox="0 0 24 24"><path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M4 12h16"/></svg>ສະແກນ</button>
   <button class="nb" data-t="Abs"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6M17 4l4 4M21 4l-4 4"/></svg>ຂາດຮຽນ</button>
+  <button class="nb" data-t="Mem"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5c2.5 0 4.5 2 4.5 5"/></svg>ສະມາຊິກ</button>
   <button class="nb" data-t="Leave"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/></svg><span class="nbadge hidden" id="lvBadge">0</span>ຂໍລາ</button>
  </nav>
 </div>
@@ -435,6 +448,24 @@ function banner(cls, big, name, sub){
   if (sub){ var z = document.createElement('div'); z.className = 'sub'; z.textContent = sub; b.appendChild(z); }
 }
 
+function addUndo(row, code){
+  var x = document.createElement('button'); x.type = 'button'; x.className = 'ux'; x.textContent = '✕'; x.title = 'ຍົກເລີກການສະແກນ';
+  x.onclick = function(){
+    if (!window.confirm('ຍົກເລີກການສະແກນຂອງ ' + (roster[code] || code) + ' ?')) return;
+    x.disabled = true;
+    api({ api: 'undo', pcode: code }).then(function(r){
+      if (r.status === 'badtoken'){ stopCamera('ໝົດເວລາເຂົ້າລະບົບ ກະລຸນາເຂົ້າໃໝ່'); return; }
+      if (r.status === 'ok' || r.status === 'notfound'){
+        row.el.className = 'row gray undone'; row.a.textContent = 'ຍົກເລີກແລ້ວ ' + (r.name || roster[code] || code);
+        x.remove(); count = Math.max(0, count - 1); $('count').textContent = count;
+        delete seen[code]; abs.days = {}; mem.at = 0;
+        banner('gray', 'ຍົກເລີກແລ້ວ', r.name || roster[code] || code, 'ສະແກນໃໝ່ໄດ້ເລີຍ');
+      } else { x.disabled = false; window.alert('ຍົກເລີກບໍ່ສຳເລັດ ກະລຸນາລອງໃໝ່'); }
+    }).catch(function(){ x.disabled = false; window.alert('ເຊື່ອມຕໍ່ບໍ່ໄດ້ ກະລຸນາລອງໃໝ່'); });
+  };
+  row.el.appendChild(x);
+}
+
 function finish(row, code, r){
   var t = new Date().toTimeString().slice(0, 5);
   row.b.textContent = t;
@@ -444,11 +475,11 @@ function finish(row, code, r){
     abs.days = {};
     count++; $('count').textContent = count;
     if (r.late){
-      row.el.className = 'row late'; row.a.textContent = '⏰ ' + r.name + ' (ມາຊ້າ)';
+      row.el.className = 'row late'; row.a.textContent = '⏰ ' + r.name + ' (ມາຊ້າ)'; addUndo(row, code);
       banner('late', '⏰ ມາຊ້າ', r.name, r.subject + '  ' + r.label);
       beep(660, 160); vib([80, 40, 80]);
     } else {
-      row.el.className = 'row ok'; row.a.textContent = '✓ ' + r.name;
+      row.el.className = 'row ok'; row.a.textContent = '✓ ' + r.name; addUndo(row, code);
       banner('ok', '✓ ມາຮຽນ', r.name, r.subject + '  ' + r.label);
       beep(880, 120); vib(80);
     }
@@ -547,7 +578,7 @@ function decide(it, decision, ok, no){
 var curTab = 'Scan';
 function showTab(t){
   curTab = t;
-  ['Scan', 'Abs', 'Leave'].forEach(function(x){ $('v' + x).classList.toggle('hidden', x !== t); });
+  ['Scan', 'Abs', 'Mem', 'Leave'].forEach(function(x){ $('v' + x).classList.toggle('hidden', x !== t); });
   Array.prototype.forEach.call(document.querySelectorAll('#nav .nb'), function(b){ b.classList.toggle('on', b.getAttribute('data-t') === t); });
   try {                      // ຢູ່ແທັບອື່ນ ພັກກ້ອງໄວ້ (ກັບມາແລ້ວສະແກນຕໍ່ທັນທີ)
     if (scanner){
@@ -556,6 +587,7 @@ function showTab(t){
     }
   } catch(e){}
   if (t === 'Abs'){ loadAbs(); startAbsTimer(); } else stopAbsTimer();
+  if (t === 'Mem') loadMem();
   if (t === 'Leave'){ $('leaveBox').textContent = 'ກຳລັງໂຫຼດ...'; loadLeave().then(renderLeave); }
 }
 Array.prototype.forEach.call(document.querySelectorAll('#nav .nb'), function(b){
@@ -736,6 +768,75 @@ $('dNext').onclick = function(){
   var c = abs.days[abs.date];
   if (abs.date && c && abs.date < c.data.today){ abs.date = shiftDate(abs.date, 1); abs.idx = -1; loadAbs(); }
 };
+
+// ---- ແທັບ ສະມາຊິກ ----
+var mem = { at: 0, data: null };
+function loadMem(){
+  if (mem.data) renderMem(); else $('memBody').textContent = 'ກຳລັງໂຫຼດ...';
+  if (mem.data && Date.now() - mem.at < 60000) return;
+  api({ api: 'members' }).then(function(r){
+    if (r.status === 'badtoken'){ stopCamera('ໝົດເວລາເຂົ້າລະບົບ ກະລຸນາເຂົ້າໃໝ່'); return; }
+    if (r.status !== 'ok'){ if (!mem.data) $('memBody').textContent = 'ໂຫຼດບໍ່ສຳເລັດ'; return; }
+    mem.data = r; mem.at = Date.now();
+    if (curTab === 'Mem') renderMem();
+  }).catch(function(){ if (!mem.data) $('memBody').textContent = 'ໂຫຼດບໍ່ສຳເລັດ ກວດອິນເຕີເນັດ'; });
+}
+function renderMem(){
+  var r = mem.data, q = $('memQ').value.trim().toLowerCase(), box = $('memBody'); box.innerHTML = '';
+  var list = r.members.slice().sort(function(a, b){ return b.absent - a.absent || (a.code < b.code ? -1 : 1); });
+  if (q) list = list.filter(function(m){ return m.code.toLowerCase().indexOf(q) >= 0 || m.name.toLowerCase().indexOf(q) >= 0; });
+  $('memCount').textContent = list.length + ' ຄົນ';
+  if (!list.length){ box.appendChild(mk('div', 'card', 'ບໍ່ພົບຜູ້ໃດ')); return; }
+  list.forEach(function(m){
+    var cls = m.absentPct > r.maxAbsentPct ? 't-ab' : (m.absentPct > r.maxAbsentPct * 0.7 ? 't-late' : 't-mok');
+    var txt = m.absentPct > r.maxAbsentPct ? 'ເກີນເກນ' : (m.absentPct > r.maxAbsentPct * 0.7 ? 'ໃກ້ເກນ' : 'ປົກກະຕິ');
+    var row = mk('div', 'mrow'); row.style.cursor = 'pointer';
+    row.appendChild(mk('span', 'c', m.code)); row.appendChild(mk('span', 'nm', m.name));
+    var info = mk('span', 'sm2', 'ຂາດ ' + m.absent + (m.late ? ' · ຊ້າ ' + m.late : ''));
+    row.appendChild(info); row.appendChild(mk('span', 'tag ' + cls, txt));
+    row.onclick = function(){ openMember(m); };
+    box.appendChild(row);
+  });
+}
+$('memQ').oninput = function(){ if (mem.data) renderMem(); };
+function openMember(m){
+  var old = $('mdl'); if (old) old.remove();
+  var ov = mk('div', ''); ov.id = 'mdl';
+  var box = mk('div', 'mbox');
+  box.appendChild(mk('div', 'mt', m.name));
+  box.appendChild(mk('div', 'sm2', m.code));
+  var body = mk('div', 'scr'); body.textContent = 'ກຳລັງໂຫຼດ...'; box.appendChild(body);
+  var close = mk('button', 'sec', 'ປິດ'); close.type = 'button'; close.onclick = function(){ ov.remove(); };
+  box.appendChild(close);
+  ov.appendChild(box); ov.onclick = function(e){ if (e.target === ov) ov.remove(); };
+  document.body.appendChild(ov);
+  api({ api: 'member', pcode: m.code }).then(function(r){
+    if (r.status !== 'ok'){ body.textContent = 'ໂຫຼດບໍ່ສຳເລັດ'; return; }
+    body.innerHTML = '';
+    var st = r.stats, t4 = mk('div', 'big4');
+    [['ຂາດ', st.absent, '#b42318'], ['ມາ', st.present - st.late, '#15803d'], ['ມາຊ້າ', st.late, '#a16207'], ['ລາ', st.leave, '#1e3a8a']].forEach(function(x){
+      var d = mk('div', '', x[0]); var b = mk('b', '', x[1]); b.style.color = x[2]; d.insertBefore(b, d.firstChild); t4.appendChild(d);
+    });
+    body.appendChild(t4);
+    var mx = st.maxAbsentPct / 100;
+    r.subjects.forEach(function(s){
+      var den = s.present + s.absent, cm = den ? Math.floor((mx * den - s.absent) / (1 - mx)) : null;
+      var row = mk('div', 'sbj'); row.appendChild(mk('b', '', s.name));
+      row.appendChild(mk('span', 'tag ' + (s.absent === 0 ? 't-mok' : (cm !== null && cm <= 0 ? 't-ab' : 't-late')), 'ຂາດ ' + s.absent + '/' + den));
+      body.appendChild(row);
+    });
+    var dl = function(a){ return a.slice(8) + '/' + a.slice(5, 7); };
+    if (r.absentDates.length) body.appendChild(mk('div', 'sm2', 'ວັນທີຂາດ: ' + r.absentDates.map(function(x){ return dl(x.date) + ' ' + x.subject; }).join(' · ')));
+    var cp = mk('button', 'cp', 'ກ໊ອບສະຫຼຸບຄົນນີ້ ສົ່ງອາຈານ'); cp.type = 'button';
+    cp.onclick = function(){
+      var t = r.name + ' (' + r.code + ')\nຂາດ ' + st.absent + ' / ມາ ' + (st.present - st.late) + ' / ມາຊ້າ ' + st.late + ' / ລາ ' + st.leave + '\n';
+      r.subjects.forEach(function(s){ t += '- ' + s.name + ': ຂາດ ' + s.absent + ' ຈາກ ' + (s.present + s.absent) + '\n'; });
+      if (r.absentDates.length) t += 'ວັນທີຂາດ: ' + r.absentDates.map(function(x){ return dl(x.date) + ' ' + x.subject; }).join(', ') + '\n';
+      copyText(t, cp);
+    };
+    body.appendChild(cp);
+  }).catch(function(){ body.textContent = 'ເຊື່ອມຕໍ່ບໍ່ໄດ້'; });
+}
 
 $('tcQuick').onclick = function(){ abs.date = ''; abs.idx = -1; abs.shown = ''; showTab('Abs'); };
 
