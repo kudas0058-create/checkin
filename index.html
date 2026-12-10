@@ -83,6 +83,12 @@
   #mdl .big4{display:flex;gap:8px;margin:10px 0}#mdl .big4 div{flex:1;background:#f3f6fc;border-radius:14px;padding:8px 2px;text-align:center;font-size:12px;color:#444}#mdl .big4 b{display:block;font-size:24px}
   #mdl .sbj{display:flex;justify-content:space-between;align-items:center;background:#f3f6fc;border-radius:12px;padding:8px 12px;margin-top:6px;font-size:14px}
   #mdl .scr{max-height:62vh;overflow-y:auto}
+  .fh{background:linear-gradient(135deg,#2a62c9,#4f86f0);color:#fff;border-radius:22px;padding:14px;margin-bottom:10px}.fh .big{font-size:30px;font-weight:800}.fh .tri div{background:rgba(255,255,255,.18);color:#fff}.fh .tri b{font-size:17px;color:#fff}
+  .ftabs{display:flex;gap:6px;margin:10px 0}.ftabs button{flex:1;margin:0;padding:9px;font-size:14px;font-weight:600;border-radius:12px;background:#e8eefb;color:#556}.ftabs button.on{background:#2a62c9;color:#fff}
+  .chk{width:26px;height:26px;border-radius:8px;border:2px solid #b9c4dc;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;flex:none;background:#fff}.chk.on{background:#16a34a;border-color:#16a34a}
+  .xsm{width:auto;margin:0;padding:5px 11px;font-size:12px;border-radius:99px;background:#e8eefb;color:#1e3a8a;font-weight:700;flex:none}
+  .xdel{width:30px;height:30px;margin:0;padding:0;border-radius:50%;background:#fde4e1;color:#9b1c12;font-size:14px;font-weight:800;flex:none}
+  #mdl .fl{display:block;font-size:13px;margin:10px 0 3px;font-weight:600}
   button.cp{background:#fff;color:#2a62c9;border:2px solid #2a62c9;font-weight:700}
 </style>
 </head>
@@ -110,8 +116,8 @@
   <div id="reader"></div>
   <button class="sec" id="flip" style="margin-top:8px">🔄 ສະຫຼັບກ້ອງ</button>
   <div id="camMsg"></div>
-  <div id="banner"><div class="big">ພ້ອມສະແກນ</div><div class="sub">ສ່ອງ QR ຂອງນັກຮຽນໄດ້ເທື່ອລະຄົນເລີຍ</div></div>
-  <button class="sec" id="tcQuick" type="button" style="margin-top:0">☐ ອາຈານບໍ່ມາສອນ? ກົດບ່ອນນີ້</button>
+  <div id="banner"><div class="big">ພ້ອມສະແກນ</div><div class="sub">ສະແກນໄດ້ເທື່ອລະຄົນ</div></div>
+  <button class="sec" id="tcQuick" type="button" style="margin-top:0">☐ ອາຈານບໍ່ຂື້ນສອນ</button>
   <button class="red" id="stop" style="margin-top:8px">ຢຸດສະແກນ</button>
   <div id="log" style="margin-top:12px"></div>
  </div>
@@ -125,6 +131,10 @@
   <input id="memQ" type="search" placeholder="🔍 ຄົ້ນຫາຊື່ ຫຼື ລະຫັດ" autocomplete="off" style="margin-bottom:8px">
   <div id="memBody"></div>
  </div>
+ <div id="vFund" class="hidden">
+  <div class="vh"><h2>ເງິນຄັງຫ້ອງ</h2></div>
+  <div id="fundBody"></div>
+ </div>
  <div id="vLeave" class="hidden">
   <div class="vh"><h2>ຄຳຂໍລາ</h2></div>
   <div id="leaveBox"></div>
@@ -133,6 +143,7 @@
   <button class="nb on" data-t="Scan"><svg viewBox="0 0 24 24"><path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M4 12h16"/></svg>ສະແກນ</button>
   <button class="nb" data-t="Abs"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6M17 4l4 4M21 4l-4 4"/></svg>ຂາດຮຽນ</button>
   <button class="nb" data-t="Mem"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5c2.5 0 4.5 2 4.5 5"/></svg>ສະມາຊິກ</button>
+  <button class="nb" data-t="Fund"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 14.5h2"/></svg>ເງິນຄັງ</button>
   <button class="nb" data-t="Leave"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/></svg><span class="nbadge hidden" id="lvBadge">0</span>ຂໍລາ</button>
  </nav>
 </div>
@@ -578,7 +589,7 @@ function decide(it, decision, ok, no){
 var curTab = 'Scan';
 function showTab(t){
   curTab = t;
-  ['Scan', 'Abs', 'Mem', 'Leave'].forEach(function(x){ $('v' + x).classList.toggle('hidden', x !== t); });
+  ['Scan', 'Abs', 'Mem', 'Fund', 'Leave'].forEach(function(x){ $('v' + x).classList.toggle('hidden', x !== t); });
   Array.prototype.forEach.call(document.querySelectorAll('#nav .nb'), function(b){ b.classList.toggle('on', b.getAttribute('data-t') === t); });
   try {                      // ຢູ່ແທັບອື່ນ ພັກກ້ອງໄວ້ (ກັບມາແລ້ວສະແກນຕໍ່ທັນທີ)
     if (scanner){
@@ -588,6 +599,7 @@ function showTab(t){
   } catch(e){}
   if (t === 'Abs'){ loadAbs(); startAbsTimer(); } else stopAbsTimer();
   if (t === 'Mem') loadMem();
+  if (t === 'Fund') loadFund();
   if (t === 'Leave'){ $('leaveBox').textContent = 'ກຳລັງໂຫຼດ...'; loadLeave().then(renderLeave); }
 }
 Array.prototype.forEach.call(document.querySelectorAll('#nav .nb'), function(b){
@@ -835,6 +847,212 @@ function openMember(m){
       copyText(t, cp);
     };
     body.appendChild(cp);
+  }).catch(function(){ body.textContent = 'ເຊື່ອມຕໍ່ບໍ່ໄດ້'; });
+}
+
+// ---- ແທັບ ເງິນຄັງ ----
+var fund = { at: 0, data: null, tab: 'col' };
+function money(n){ return Math.round(n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',') + ' ₭'; }
+function ymdLocal(d){ return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function closeMdl(){ var o = $('mdl'); if (o) o.remove(); }
+function fld(label, type, ph, val){
+  var wrap = mk('div', ''); wrap.appendChild(mk('label', 'fl', label));
+  var i = document.createElement('input'); i.type = type; if (ph) i.placeholder = ph; if (val) i.value = val;
+  if (type === 'text' && /ຈຳນວນ/.test(label)) i.setAttribute('inputmode', 'numeric');
+  wrap.appendChild(i); wrap.input = i; return wrap;
+}
+function sheetBox(){
+  closeMdl();
+  var ov = mk('div', ''); ov.id = 'mdl'; var box = mk('div', 'mbox'); box.style.maxHeight = '88vh'; box.style.overflowY = 'auto';
+  ov.appendChild(box); ov.onclick = function(e){ if (e.target === ov) closeMdl(); };
+  document.body.appendChild(ov); return box;
+}
+function loadFund(force){
+  if (fund.data) renderFund(); else $('fundBody').textContent = 'ກຳລັງໂຫຼດ...';
+  if (!force && fund.data && Date.now() - fund.at < 30000) return Promise.resolve();
+  return api({ api: 'fund' }).then(function(r){
+    if (r.status === 'badtoken'){ stopCamera('ໝົດເວລາເຂົ້າລະບົບ ກະລຸນາເຂົ້າໃໝ່'); return; }
+    if (r.status !== 'ok'){ if (!fund.data) $('fundBody').textContent = 'ໂຫຼດບໍ່ສຳເລັດ'; return; }
+    fund.data = r; fund.at = Date.now();
+    if (curTab === 'Fund') renderFund();
+  }).catch(function(){ if (!fund.data) $('fundBody').textContent = 'ໂຫຼດບໍ່ສຳເລັດ ກວດອິນເຕີເນັດ'; });
+}
+function renderFund(){
+  var r = fund.data, box = $('fundBody'); box.innerHTML = '';
+  var hero = mk('div', 'fh');
+  hero.appendChild(mk('div', 'sm2', 'ເງິນຄົງເຫຼືອໃນຄັງ')); hero.lastChild.style.color = 'rgba(255,255,255,.85)';
+  hero.appendChild(mk('div', 'big', money(r.balance)));
+  var tri = mk('div', 'tri');
+  [['ເກັບໄດ້', money(r.collected).replace(' ₭', '')], ['ໃຊ້ຈ່າຍ', money(r.spent).replace(' ₭', '')], ['ຄ້າງຈ່າຍ', r.owingPeople + ' ຄົນ']].forEach(function(x){
+    var d = mk('div', '', x[0]); d.insertBefore(mk('b', '', x[1]), d.firstChild); tri.appendChild(d);
+  });
+  hero.appendChild(tri); box.appendChild(hero);
+  var tabs = mk('div', 'ftabs');
+  [['col', 'ລາຍການເກັບເງິນ'], ['exp', 'ລາຍຈ່າຍ']].forEach(function(t){
+    var b = mk('button', fund.tab === t[0] ? 'on' : '', t[1]); b.type = 'button';
+    b.onclick = function(){ fund.tab = t[0]; renderFund(); }; tabs.appendChild(b);
+  });
+  box.appendChild(tabs);
+  if (fund.tab === 'col'){
+    if (!r.cols.length) box.appendChild(mk('div', 'card', 'ຍັງບໍ່ມີການເກັບເງິນ — ເມື່ອມີລາຍຈ່າຍສ່ວນລວມ ກົດ “ປະກາດເກັບເງິນ”'));
+    r.cols.forEach(function(c){
+      var card = mk('div', 'card'); card.style.marginBottom = '10px';
+      var top = mk('div', 'top'); top.appendChild(mk('b', '', c.title));
+      var left = c.total - c.paid;
+      top.appendChild(mk('span', 'tag ' + (left ? 't-late' : 't-mok'), left ? 'ຄ້າງ ' + left : 'ຄົບແລ້ວ'));
+      card.appendChild(top);
+      card.appendChild(mk('div', 'sm2', money(c.amount) + ' / ຄົນ' + (c.due ? ' · ກຳນົດ ' + fmtD(c.due) : '') + (c.all ? '' : ' · ສະເພາະ ' + c.total + ' ຄົນ')));
+      var bar = mk('div', 'bar'), fill = mk('i', ''); var need = c.amount * c.total;
+      fill.style.width = (need ? Math.min(100, Math.round(c.sum * 100 / need)) : 0) + '%'; bar.appendChild(fill); card.appendChild(bar);
+      card.appendChild(mk('div', 'sm2', 'ຈ່າຍແລ້ວ ' + c.paid + ' / ' + c.total + ' ຄົນ · ' + money(c.sum)));
+      var go = mk('button', 'cp', 'ຕິກຜູ້ຈ່າຍເງິນ ›'); go.type = 'button'; go.onclick = function(){ openTick(c); };
+      card.appendChild(go); box.appendChild(card);
+    });
+    var nb = mk('button', '', '📢 ປະກາດເກັບເງິນໃໝ່'); nb.type = 'button'; nb.onclick = openNewFund; box.appendChild(nb);
+  } else {
+    if (!r.exps.length) box.appendChild(mk('div', 'card', 'ຍັງບໍ່ມີລາຍຈ່າຍ'));
+    r.exps.forEach(function(e){
+      var row = mk('div', 'mrow');
+      var gr = mk('div', ''); gr.style.flex = '1'; gr.appendChild(mk('div', 'nm', e.item)); gr.appendChild(mk('div', 'sm2', fmtD(e.date) + ' · ' + e.by));
+      row.appendChild(gr); var am = mk('b', '', '−' + money(e.amount)); am.style.color = '#b42318'; row.appendChild(am);
+      var x = mk('button', 'xdel', '✕'); x.type = 'button'; x.title = 'ລົບລາຍການ';
+      x.onclick = function(){
+        if (!window.confirm('ລົບລາຍຈ່າຍ "' + e.item + '" ?')) return;
+        x.disabled = true;
+        api({ api: 'fundExpVoid', id: e.id }).then(function(z){ if (z.status === 'ok') loadFund(true); else { x.disabled = false; window.alert('ລົບບໍ່ສຳເລັດ'); } })
+          .catch(function(){ x.disabled = false; window.alert('ເຊື່ອມຕໍ່ບໍ່ໄດ້'); });
+      };
+      row.appendChild(x); box.appendChild(row);
+    });
+    var eb = mk('button', '', '＋ ບັນທຶກລາຍຈ່າຍ'); eb.type = 'button'; eb.onclick = openExpense; box.appendChild(eb);
+  }
+}
+function openNewFund(){
+  var box = sheetBox(), mode = 'all', sel = {};
+  box.appendChild(mk('div', 'mt', '📢 ປະກາດເກັບເງິນ'));
+  var f1 = fld('ເກັບເພື່ອຫຍັງ', 'text', 'ເຊັ່ນ: ຊື້ຊຸດກິລາຫ້ອງ'), f2 = fld('ຈຳນວນເງິນຕໍ່ຄົນ (₭)', 'text', '30000'), f3 = fld('ກຳນົດຈ່າຍ (ບໍ່ໃສ່ກໍໄດ້)', 'date');
+  box.appendChild(f1); box.appendChild(f2); box.appendChild(f3);
+  box.appendChild(mk('label', 'fl', 'ເກັບຈາກ'));
+  var chips = mk('div', 'chips'); chips.style.flexWrap = 'wrap';
+  var list = mk('div', 'scr'); list.style.maxHeight = '30vh'; list.className = 'hidden';
+  var est = mk('div', 'sm2', ''); est.style.margin = '6px 0';
+  var codes = Object.keys(roster).sort();
+  function upd(){
+    var n = mode === 'all' ? codes.length : Object.keys(sel).length, a = Number(String(f2.input.value).replace(/[, ]/g, '')) || 0;
+    est.textContent = 'ເກັບຈາກ ' + n + ' ຄົນ · ລວມທີ່ຄາດວ່າຈະເກັບໄດ້ ' + money(a * n);
+  }
+  var cA = mk('button', 'chip on', 'ທຸກຄົນ ' + codes.length), cB = mk('button', 'chip', 'ເລືອກບາງຄົນ'); cA.type = cB.type = 'button';
+  cA.onclick = function(){ mode = 'all'; cA.className = 'chip on'; cB.className = 'chip'; list.className = 'scr hidden'; upd(); };
+  cB.onclick = function(){ mode = 'some'; cB.className = 'chip on'; cA.className = 'chip'; list.className = 'scr'; upd(); };
+  chips.appendChild(cA); chips.appendChild(cB); box.appendChild(chips);
+  codes.forEach(function(c){
+    var row = mk('div', 'mrow'), ck = mk('div', 'chk', ''); row.appendChild(ck);
+    row.appendChild(mk('span', 'c', c)); row.appendChild(mk('span', 'nm', roster[c]));
+    row.onclick = function(){ if (sel[c]){ delete sel[c]; ck.className = 'chk'; ck.textContent = ''; } else { sel[c] = 1; ck.className = 'chk on'; ck.textContent = '✓'; } upd(); };
+    list.appendChild(row);
+  });
+  box.appendChild(list); box.appendChild(est); f2.input.oninput = upd; upd();
+  var err = mk('div', 'err', ''); box.appendChild(err);
+  var ok = mk('button', '', 'ປະກາດ (ນັກຮຽນເຫັນທັນທີ)'); ok.type = 'button';
+  var no = mk('button', 'sec', 'ຍົກເລີກ'); no.type = 'button'; no.onclick = closeMdl;
+  ok.onclick = function(){
+    err.textContent = '';
+    var amt = Number(String(f2.input.value).replace(/[, ]/g, ''));
+    if (f1.input.value.trim().length < 2){ err.textContent = 'ກະລຸນາໃສ່ຫົວຂໍ້'; return; }
+    if (!(amt > 0)){ err.textContent = 'ກະລຸນາໃສ່ຈຳນວນເງິນ'; return; }
+    if (mode === 'some' && !Object.keys(sel).length){ err.textContent = 'ເລືອກຢ່າງໜ້ອຍ 1 ຄົນ'; return; }
+    ok.disabled = true; ok.textContent = 'ກຳລັງບັນທຶກ...';
+    api({ api: 'fundCollect', title: f1.input.value.trim(), amount: String(amt), due: f3.input.value || '', target: mode === 'all' ? 'all' : Object.keys(sel).join(',') }).then(function(r){
+      if (r.status === 'ok'){ closeMdl(); fund.tab = 'col'; loadFund(true); return; }
+      ok.disabled = false; ok.textContent = 'ປະກາດ (ນັກຮຽນເຫັນທັນທີ)';
+      err.textContent = r.status === 'badtoken' ? 'ໝົດເວລາເຂົ້າລະບົບ' : 'ບັນທຶກບໍ່ສຳເລັດ ກະລຸນາລອງໃໝ່';
+    }).catch(function(){ ok.disabled = false; ok.textContent = 'ປະກາດ (ນັກຮຽນເຫັນທັນທີ)'; err.textContent = 'ເຊື່ອມຕໍ່ບໍ່ໄດ້'; });
+  };
+  box.appendChild(ok); box.appendChild(no);
+}
+function openExpense(){
+  var box = sheetBox();
+  box.appendChild(mk('div', 'mt', 'ບັນທຶກລາຍຈ່າຍ'));
+  var f1 = fld('ລາຍການ', 'text', 'ເຊັ່ນ: ຊື້ພັດລົມ 2 ໜ່ວຍ'), f2 = fld('ຈຳນວນເງິນ (₭)', 'text', '450000'), f3 = fld('ວັນທີ', 'date', '', ymdLocal(new Date()));
+  box.appendChild(f1); box.appendChild(f2); box.appendChild(f3);
+  var err = mk('div', 'err', ''); box.appendChild(err);
+  var ok = mk('button', '', 'ບັນທຶກ (ນັກຮຽນເຫັນໃນແອັບ)'); ok.type = 'button';
+  var no = mk('button', 'sec', 'ຍົກເລີກ'); no.type = 'button'; no.onclick = closeMdl;
+  ok.onclick = function(){
+    err.textContent = '';
+    var amt = Number(String(f2.input.value).replace(/[, ]/g, ''));
+    if (f1.input.value.trim().length < 2){ err.textContent = 'ກະລຸນາໃສ່ລາຍການ'; return; }
+    if (!(amt > 0)){ err.textContent = 'ກະລຸນາໃສ່ຈຳນວນເງິນ'; return; }
+    ok.disabled = true; ok.textContent = 'ກຳລັງບັນທຶກ...';
+    api({ api: 'fundExpense', item: f1.input.value.trim(), amount: String(amt), date: f3.input.value }).then(function(r){
+      if (r.status === 'ok'){ closeMdl(); fund.tab = 'exp'; loadFund(true); return; }
+      ok.disabled = false; ok.textContent = 'ບັນທຶກ (ນັກຮຽນເຫັນໃນແອັບ)'; err.textContent = 'ບັນທຶກບໍ່ສຳເລັດ ກະລຸນາລອງໃໝ່';
+    }).catch(function(){ ok.disabled = false; ok.textContent = 'ບັນທຶກ (ນັກຮຽນເຫັນໃນແອັບ)'; err.textContent = 'ເຊື່ອມຕໍ່ບໍ່ໄດ້'; });
+  };
+  box.appendChild(ok); box.appendChild(no);
+}
+function openTick(c){
+  var box = sheetBox(), rows = null, view = 'unpaid';
+  box.appendChild(mk('div', 'mt', c.title));
+  box.appendChild(mk('div', 'sm2', money(c.amount) + ' / ຄົນ · ແຕະເພື່ອຕິກ/ຍົກເລີກ'));
+  var q = document.createElement('input'); q.type = 'search'; q.placeholder = '🔍 ຄົ້ນຫາຊື່ ຫຼື ລະຫັດ'; q.style.margin = '8px 0'; box.appendChild(q);
+  var tabs = mk('div', 'ftabs'); box.appendChild(tabs);
+  var body = mk('div', 'scr'); body.textContent = 'ກຳລັງໂຫຼດ...'; box.appendChild(body);
+  var actions = mk('div', ''); box.appendChild(actions);
+  var done = function(p){ return p >= c.amount && p > 0; };
+  function setPaid(row, amt){
+    var old = row.paid; row.paid = amt; draw();
+    api({ api: 'fundPay', cid: c.id, pcode: row.code, amount: String(amt) }).then(function(r){
+      if (r.status !== 'ok'){ row.paid = old; draw(); window.alert(r.status === 'badtoken' ? 'ໝົດເວລາເຂົ້າລະບົບ' : 'ບັນທຶກບໍ່ສຳເລັດ ກະລຸນາລອງໃໝ່'); }
+    }).catch(function(){ row.paid = old; draw(); window.alert('ເຊື່ອມຕໍ່ບໍ່ໄດ້ ກະລຸນາລອງໃໝ່'); });
+  }
+  function draw(){
+    if (!rows) return;
+    var np = rows.filter(function(x){ return !done(x.paid); }).length, ps = rows.length - np;
+    tabs.innerHTML = '';
+    [['unpaid', 'ຍັງບໍ່ຈ່າຍ ' + np], ['paid', 'ຈ່າຍແລ້ວ ' + ps]].forEach(function(t){
+      var b = mk('button', view === t[0] ? 'on' : '', t[1]); b.type = 'button'; b.onclick = function(){ view = t[0]; draw(); }; tabs.appendChild(b);
+    });
+    var term = q.value.trim().toLowerCase();
+    var list = rows.filter(function(x){ return (view === 'paid') === done(x.paid) && (!term || x.code.toLowerCase().indexOf(term) >= 0 || x.name.toLowerCase().indexOf(term) >= 0); });
+    body.innerHTML = '';
+    if (!list.length) body.appendChild(mk('div', 'sm2', view === 'paid' ? 'ຍັງບໍ່ມີຜູ້ຈ່າຍ' : 'ຈ່າຍຄົບທຸກຄົນແລ້ວ 🎉'));
+    list.forEach(function(x){
+      var row = mk('div', 'mrow'); row.style.cursor = 'pointer';
+      var ck = mk('div', 'chk' + (done(x.paid) ? ' on' : ''), done(x.paid) ? '✓' : ''); row.appendChild(ck);
+      var gr = mk('div', ''); gr.style.flex = '1'; var nm = mk('div', 'nm'); nm.appendChild(mk('b', '', x.code + ' ')); nm.appendChild(document.createTextNode(x.name)); gr.appendChild(nm);
+      if (x.paid > 0 && !done(x.paid)) gr.appendChild(mk('div', 'sm2', 'ຈ່າຍບາງສ່ວນ ' + money(x.paid)));
+      row.appendChild(gr);
+      row.onclick = function(){ setPaid(x, done(x.paid) ? 0 : c.amount); };
+      if (!done(x.paid)){
+        var pb = mk('button', 'xsm', 'ບາງສ່ວນ'); pb.type = 'button';
+        pb.onclick = function(e){ e.stopPropagation(); var v = window.prompt('ຈຳນວນທີ່ຈ່າຍແລ້ວ (₭) ຈາກ ' + money(c.amount), x.paid || ''); if (v === null) return; var n = Math.round(Number(String(v).replace(/[, ]/g, ''))); if (!(n >= 0)) return; setPaid(x, n); };
+        row.appendChild(pb);
+      }
+      body.appendChild(row);
+    });
+  }
+  q.oninput = draw;
+  var cp = mk('button', 'cp', 'ກ໊ອບລາຍຊື່ຄົນຄ້າງ ສົ່ງກຸ່ມແຊັດ'); cp.type = 'button';
+  cp.onclick = function(){
+    if (!rows) return;
+    var left = rows.filter(function(x){ return !done(x.paid); });
+    var t = 'ຍັງບໍ່ໄດ້ຈ່າຍ · ' + c.title + ' (' + money(c.amount) + ')\n';
+    left.forEach(function(x, i){ t += (i + 1) + '. ' + x.name + (x.paid > 0 ? ' (ຈ່າຍແລ້ວ ' + money(x.paid) + ')' : '') + '\n'; });
+    copyText(t, cp);
+  };
+  var del = mk('button', 'red', 'ລົບລາຍການເກັບເງິນນີ້'); del.type = 'button';
+  del.onclick = function(){
+    if (!window.confirm('ລົບ "' + c.title + '" ? (ນັກຮຽນຈະບໍ່ເຫັນລາຍການນີ້ອີກ)')) return;
+    api({ api: 'fundDelCol', cid: c.id }).then(function(r){ if (r.status === 'ok'){ closeMdl(); loadFund(true); } else window.alert('ລົບບໍ່ສຳເລັດ'); }).catch(function(){ window.alert('ເຊື່ອມຕໍ່ບໍ່ໄດ້'); });
+  };
+  var close = mk('button', 'sec', 'ປິດ'); close.type = 'button';
+  close.onclick = function(){ closeMdl(); loadFund(true); };
+  actions.appendChild(cp); actions.appendChild(del); actions.appendChild(close);
+  var ov = $('mdl'); ov.onclick = function(e){ if (e.target === ov){ closeMdl(); loadFund(true); } };
+  api({ api: 'fundCol', cid: c.id }).then(function(r){
+    if (r.status !== 'ok'){ body.textContent = 'ໂຫຼດບໍ່ສຳເລັດ'; return; }
+    rows = r.rows; draw();
   }).catch(function(){ body.textContent = 'ເຊື່ອມຕໍ່ບໍ່ໄດ້'; });
 }
 
