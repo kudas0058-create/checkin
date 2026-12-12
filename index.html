@@ -8,7 +8,7 @@
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <style>
   *{box-sizing:border-box}
-  body{font-family:system-ui,'Noto Sans Lao','Noto Sans Thai',sans-serif;margin:0;min-height:100vh;background:linear-gradient(160deg,#fdfdff 0%,#eaf0fb 55%,#dbe8f9 100%) fixed;color:#222}
+  body{font-family:system-ui,'Noto Sans Lao','Noto Sans Thai',sans-serif;margin:0;min-height:100vh;background:#f4f7fc;color:#222}
   .wrap{max-width:520px;margin:0 auto;padding:12px}
   .card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px}
   h2{margin:0 0 8px}
@@ -90,6 +90,29 @@
   .xdel{width:30px;height:30px;margin:0;padding:0;border-radius:50%;background:#fde4e1;color:#9b1c12;font-size:14px;font-weight:800;flex:none}
   #mdl .fl{display:block;font-size:13px;margin:10px 0 3px;font-weight:600}
   button.cp{background:#fff;color:#2a62c9;border:2px solid #2a62c9;font-weight:700}
+
+  /* ===== ດີໄຊນ໌ໃໝ່ (ໃຫ້ຄືແອັບນັກຮຽນ) ===== */
+  #scan .card{border-radius:20px;box-shadow:0 2px 10px rgba(40,70,140,.07)}
+  #scan{padding-top:14px;position:relative}
+  .hd0{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:2px 0 12px;position:relative}
+  .hd0 h1{font-size:24px;font-weight:800;margin:0;line-height:1.25}.subt{font-size:13px;color:#5b6577;margin-top:2px}
+  button.avb{width:44px;height:44px;flex:none;margin:0;padding:0;border-radius:50%;background:#2a62c9;color:#fff;font-size:18px;font-weight:700}
+  .scrim{position:fixed;inset:0;z-index:20;background:rgba(10,20,40,.18)}
+  .menu{position:absolute;right:0;top:50px;z-index:21;min-width:230px;background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(20,40,90,.22);padding:6px;display:flex;flex-direction:column}
+  .menu button.mi{margin:0;width:100%;text-align:left;background:none;color:#111;border-radius:10px;padding:12px;font-size:15px;min-height:44px}
+  .menu .who{padding:10px 12px;font-weight:700;border-bottom:1px solid #eef1f7;margin-bottom:4px}.menu .who small{display:block;font-weight:400;color:#5b6577;font-size:12px}
+  .vh h2{display:none}.vh{justify-content:flex-end}
+  .seg{display:flex;background:#e6ecf7;border-radius:14px;padding:4px;margin-bottom:12px;gap:2px}
+  .seg button{flex:1;margin:0;min-height:42px;padding:0;border-radius:11px;background:none;color:#445;font-size:14px;font-weight:600}
+  .seg button.on{background:#fff;color:#2a62c9;box-shadow:0 1px 4px rgba(40,70,140,.15)}
+  .camw{position:relative}
+  button.flipc{position:absolute;right:10px;top:10px;width:auto;margin:0;padding:7px 12px;font-size:13px;border-radius:99px;background:rgba(0,0,0,.55);color:#fff;z-index:3}
+  .lv{background:#fff;border-radius:18px;padding:12px 14px;margin-bottom:10px;box-shadow:0 2px 10px rgba(40,70,140,.07)}
+  .lv .acts button{border-radius:12px;font-weight:700}
+  .lv.gone{opacity:0;transform:translateX(30px);height:0;padding:0;margin:0;overflow:hidden;transition:all .25s}
+  .tag.sync{background:#fff4e0;color:#7a3a0a}
+  nav#nav{background:#fff}
+  .stale{font-size:12px;color:#8b94a5;text-align:center;margin:4px 0 8px}
 </style>
 </head>
 <body>
@@ -97,9 +120,9 @@
 <div id="setup" class="wrap setup">
   <h1 class="ttl">ລະບົບສະແກນເຂົ້າຮຽນ</h1>
   <div class="card">
-    <label>ID</label>
+    <label>ລະຫັດ</label>
     <input id="code" inputmode="numeric" autocomplete="username" placeholder="ລະຫັດຂອງທ່ານ">
-    <label>ລະຫັດຜ່ານ</label>
+    <label>ລະຫັດຜ່ານພິເສດ</label>
     <input id="pass" type="password" inputmode="numeric" autocomplete="current-password" placeholder="ລະຫັດຜ່ານສ່ວນຕົວ">
     <button id="start">ເລີ່ມສະແກນ</button>
     <button id="forget" class="link" type="button">ລ້າງຂໍ້ມູນທີ່ຈື່ໄວ້</button>
@@ -109,18 +132,24 @@
 </div>
 
 <div id="scan" class="wrap hidden">
+ <div class="hd0"><div><h1 id="pgT">ສະແກນ</h1><div class="subt" id="pgS"></div></div>
+  <button type="button" class="avb" id="avBtn" aria-label="ເມນູ" aria-expanded="false">ຫ</button>
+  <div class="menu hidden" id="avMenu" role="menu">
+   <div class="who" id="avWho"></div>
+   <button type="button" class="mi" id="avReload" role="menuitem">🔄 ໂຫຼດຂໍ້ມູນໃໝ່</button>
+   <button type="button" class="mi" id="stop" role="menuitem">⏹ ຢຸດສະແກນ / ອອກຈາກລະບົບ</button>
+  </div></div>
  <div id="vScan">
   <div class="card top">
     <div><div id="period"><b>ພ້ອມສະແກນ</b></div><div>ເຊັກຊື່ແລ້ວ <b id="count">0</b> ຄົນ (ຮອບນີ້)</div></div>
   </div>
-  <div id="reader"></div>
-  <button class="sec" id="flip" style="margin-top:8px">🔄 ສະຫຼັບກ້ອງ</button>
+  <div class="camw"><div id="reader"></div><button class="flipc" id="flip" type="button">🔄 ສະຫຼັບກ້ອງ</button></div>
   <div id="camMsg"></div>
-  <div id="banner"><div class="big">ພ້ອມສະແກນ</div><div class="sub">ສະແກນໄດ້ເທື່ອລະຄົນ</div></div>
-  <button class="sec" id="tcQuick" type="button" style="margin-top:0">☐ ອາຈານບໍ່ຂື້ນສອນ</button>
-  <button class="red" id="stop" style="margin-top:8px">ຢຸດສະແກນ</button>
+  <div id="banner"><div class="big">ພ້ອມສະແກນ</div><div class="sub">ສ່ອງ QR ຂອງນັກຮຽນໄດ້ເທື່ອລະຄົນເລີຍ</div></div>
+  <button class="sec" id="tcQuick" type="button" style="margin-top:0">☐ ອາຈານບໍ່ມາສອນ? ກົດບ່ອນນີ້</button>
   <div id="log" style="margin-top:12px"></div>
  </div>
+ <div class="seg hidden" id="roomSeg"><button type="button" id="sgAbs" class="on">ສະຫຼຸບຄົນຂາດ</button><button type="button" id="sgMem">ສະມາຊິກ</button></div>
  <div id="vAbs" class="hidden">
   <div class="vh"><h2>ສະຫຼຸບຄົນຂາດ</h2>
     <div class="dnav"><button id="dPrev" aria-label="ມື້ກ່ອນ">◀</button><span class="dlab" id="dLab"></span><button id="dNext" aria-label="ມື້ຕໍ່ໄປ">▶</button></div></div>
@@ -141,10 +170,9 @@
  </div>
  <nav id="nav">
   <button class="nb on" data-t="Scan"><svg viewBox="0 0 24 24"><path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M4 12h16"/></svg>ສະແກນ</button>
-  <button class="nb" data-t="Abs"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6M17 4l4 4M21 4l-4 4"/></svg>ຂາດຮຽນ</button>
-  <button class="nb" data-t="Mem"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5c2.5 0 4.5 2 4.5 5"/></svg>ສະມາຊິກ</button>
+  <button class="nb" data-t="Room"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5c2.5 0 4.5 2 4.5 5"/></svg>ຫ້ອງ</button>
   <button class="nb" data-t="Fund"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 14.5h2"/></svg>ເງິນຄັງ</button>
-  <button class="nb" data-t="Leave"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/></svg><span class="nbadge hidden" id="lvBadge">0</span>ຂໍລາ</button>
+  <button class="nb" data-t="Leave"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/></svg><span class="nbadge hidden" id="lvBadge">0</span>ຄຳຂໍລາ</button>
  </nav>
 </div>
 
@@ -226,6 +254,7 @@ function begin(code, pass){
     } catch(e){ token = ''; rosterOk = false; }
   } else { token = ''; roster = {}; rosterOk = false; }
   save('lcode', code); save('lpass', pass);
+  setAvatar();
   startCamera();
   var failMsg = function(r){
     if (r.status === 'badlogin') return 'ລະຫັດ ຫຼື ລະຫັດຜ່ານບໍ່ຖືກຕ້ອງ (ສະເພາະຫົວໜ້າຫ້ອງ)';
@@ -235,14 +264,11 @@ function begin(code, pass){
   if (token){
     // ກວດພື້ນຫຼັງ (ຖ້າ token ໝົດອາຍຸ api() ຈະລ໊ອກອິນຄືນເອງ)
     ready = Promise.resolve();
-    api({ api: 'leaveList' }).then(function(r){
-      if (r.status === 'badtoken'){ save('ltok', ''); stopCamera('ລະຫັດ ຫຼື ລະຫັດຜ່ານບໍ່ຖືກຕ້ອງ ກະລຸນາເຂົ້າໃໝ່'); }
-      else if (r.status === 'ok') leaveCount(r.pending.length);
-    }).catch(function(){});
+    bootLoad();
   } else {
     ready = doLogin(code, pass).then(function(r){
       if (r.status !== 'ok') stopCamera(failMsg(r));
-      else refreshLeaveBadge();
+      else { setAvatar(); bootLoad(); }
     }).catch(function(){ stopCamera('ເຊື່ອມຕໍ່ບໍ່ໄດ້ ກວດອິນເຕີເນັດ ແລະ ການ Deploy ແບບ "ທຸກຄົນ"'); });
   }
 }
@@ -254,7 +280,7 @@ $('start').onclick = function(){
   begin(code, pass);
 };
 $('forget').onclick = function(){
-  save('lcode', ''); save('lpass', ''); save('ltok', ''); save('lroster', ''); $('code').value = ''; $('pass').value = ''; $('msg').textContent = 'ລ້າງແລ້ວ';
+  save('lcode', ''); save('lpass', ''); save('ltok', ''); save('lroster', ''); ['leave','absT','mem','fund'].forEach(function(k){ save('c_' + k, ''); }); $('code').value = ''; $('pass').value = ''; $('msg').textContent = 'ລ້າງແລ້ວ';
 };
 
 // ---- ກ້ອງ ----
@@ -319,7 +345,7 @@ function startCamera(){
   count = 0; $('count').textContent = 0;
   try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function(w){ wake = w; }).catch(function(){}); } catch(e){}
   camNote('ກຳລັງເປີດກ້ອງ...');
-  clearInterval(leaveTimer); leaveTimer = setInterval(refreshLeaveBadge, 90000);
+  clearInterval(leaveTimer); leaveTimer = setInterval(function(){ if (!document.hidden) refreshLeaveBadge(); }, 60000);
   showTab('Scan');
   if (load('camDone')){            // ເຄີຍເລືອກກ້ອງແລ້ວ: ເປີດກ້ອງທັນທີ ບໍ່ຕ້ອງຄົ້ນຫາກ້ອງຄືນ
     launch();
@@ -531,14 +557,58 @@ function fmtD(s){
 }
 function leaveCount(n){ var b = $('lvBadge'); b.textContent = n; b.classList.toggle('hidden', !n); }
 
+// ---- ແຄຊໃນເຄື່ອງ (ເປີດແລ້ວເຫັນທັນທີ ແລ້ວຄ່ອຍອັບເດດພື້ນຫຼັງ) ----
+function cget(k){ try { var o = JSON.parse(load('c_' + k) || 'null'); return o && o.d ? o : null; } catch(e){ return null; } }
+function cset(k, d){ try { save('c_' + k, JSON.stringify({ at: Date.now(), d: d })); } catch(e){} }
+var lv = { data: null, at: 0, busy: {} };
 function loadLeave(){
   return api({ api: 'leaveList' }).then(function(r){
     if (r.status !== 'ok') return null;
-    leaveCount(r.pending.length);
+    lv.data = r; lv.at = Date.now(); cset('leave', r);
+    leaveCount(visiblePending().length);
     return r;
   }).catch(function(){ return null; });
 }
-function refreshLeaveBadge(){ return loadLeave(); }
+function visiblePending(){ return ((lv.data && lv.data.pending) || []).filter(function(x){ return !lv.busy[x.id]; }); }
+function refreshLeaveBadge(){
+  return loadLeave().then(function(r){ if (r && curTab === 'Leave') renderLeave(); return r; });
+}
+function openLeave(){
+  var box = $('leaveBox');
+  if (lv.data) renderLeave(); else box.textContent = 'ກຳລັງໂຫຼດ...';
+  if (lv.data && Date.now() - lv.at < 8000) return;
+  loadLeave().then(function(r){
+    if (!r){ if (!lv.data) box.textContent = 'ໂຫຼດບໍ່ສຳເລັດ ກວດອິນເຕີເນັດ'; return; }
+    if (curTab === 'Leave') renderLeave();
+  });
+}
+// ---- ໂຫຼດຄັ້ງດຽວ: ຄຳຂໍລາ + ສະຫຼຸບຂາດມື້ນີ້ (ແລ້ວຄ່ອຍໂຫຼດສະມາຊິກ/ເງິນຄັງລ່ວງໜ້າ) ----
+function bootLoad(){
+  return api({ api: 'boot', date: '' }).then(function(r){
+    if (r.status === 'badtoken'){ save('ltok', ''); stopCamera('ລະຫັດ ຫຼື ລະຫັດຜ່ານບໍ່ຖືກຕ້ອງ ກະລຸນາເຂົ້າໃໝ່'); return; }
+    if (r.status !== 'ok' || !r.leave || !r.day){      // ເຊີບເວີເກົ່າ: ໃຊ້ວິທີເດີມ
+      loadLeave(); fetchDay('').catch(function(){}); setTimeout(prefetchMore, 1500); return;
+    }
+    lv.data = r.leave; lv.at = Date.now(); cset('leave', r.leave); leaveCount(visiblePending().length);
+    var d = r.day; d._at = Date.now(); abs.days[''] = abs.days[d.date] = { at: Date.now(), data: d }; cset('absT', d);
+    if (curTab === 'Leave') renderLeave();
+    if (curTab === 'Abs' && !abs.date) showDay(d);
+    setTimeout(prefetchMore, 1500);
+  }).catch(function(){});
+}
+function prefetchMore(){
+  if (!mem.data || Date.now() - mem.at > 60000) api({ api: 'members' }).then(function(r){
+    if (r.status === 'ok'){ mem.data = r; mem.at = Date.now(); cset('mem', r); if (curTab === 'Mem') renderMem(); }
+  }).catch(function(){});
+  setTimeout(function(){ if (!fund.data || Date.now() - fund.at > 30000) loadFund(true); }, 1200);
+}
+function initCache(){
+  var c = cget('leave'); if (c){ lv.data = c.d; lv.at = 0; leaveCount(visiblePending().length); }
+  c = cget('absT');
+  if (c && c.d && c.d.today === ymdLocal(new Date())){ c.d._at = c.at; abs.days[''] = abs.days[c.d.date] = { at: c.at, data: c.d }; }
+  c = cget('mem'); if (c){ mem.data = c.d; mem.at = 0; }
+  c = cget('fund'); if (c){ fund.data = c.d; fund.at = 0; }
+}
 
 function mk(tag, cls, text){
   var e = document.createElement(tag);
@@ -547,50 +617,69 @@ function mk(tag, cls, text){
   return e;
 }
 
-function renderLeave(r){
-  var box = $('leaveBox');
+function renderLeave(){
+  var box = $('leaveBox'), list = visiblePending();
   box.innerHTML = '';
-  if (!r){ box.textContent = 'ໂຫຼດບໍ່ສຳເລັດ'; return; }
-  if (!r.pending.length){ box.textContent = 'ບໍ່ມີຄຳຂໍລາທີ່ລໍຖ້າ'; return; }
-  r.pending.forEach(function(it){
+  $('pgS').textContent = list.length ? 'ລໍຖ້າພິຈາລະນາ ' + list.length : '';
+  if (!lv.data){ box.textContent = 'ໂຫຼດບໍ່ສຳເລັດ'; return; }
+  if (!list.length){ box.appendChild(mk('div', 'card', 'ບໍ່ມີຄຳຂໍລາທີ່ລໍຖ້າ 🎉')); return; }
+  list.forEach(function(it){
     var card = mk('div', 'lv');
     card.appendChild(mk('div', 'n', it.name + ' (' + it.code + ')'));
     card.appendChild(mk('div', 's', it.type + ' · ' + fmtD(it.from) + (it.to !== it.from ? ' – ' + fmtD(it.to) : '') + ' · ກະທົບ ' + it.classes + ' ຄາບ'));
     card.appendChild(mk('div', 's', 'ເຫດຜົນ: ' + it.reason));
     card.appendChild(mk('div', 't', 'ສົ່ງເມື່ອ ' + it.at));
     var row = mk('div', 'acts');
-    var ok = mk('button', '', '✓ ອະນຸມັດ'); ok.style.background = '#1e9e4a';
-    var no = mk('button', '', '✕ ບໍ່ອະນຸມັດ'); no.style.background = '#d33';
-    ok.onclick = function(){ decide(it, 'approved', ok, no); };
-    no.onclick = function(){ decide(it, 'rejected', ok, no); };
+    var ok = mk('button', '', '✓ ອະນຸມັດ'); ok.type = 'button'; ok.style.background = '#1e9e4a';
+    var no = mk('button', '', '✕ ບໍ່ອະນຸມັດ'); no.type = 'button'; no.style.background = '#d33';
+    ok.onclick = function(){ decide(it, 'approved', card); };
+    no.onclick = function(){ decide(it, 'rejected', card); };
     row.appendChild(ok); row.appendChild(no); card.appendChild(row);
     box.appendChild(card);
   });
 }
 
-function decide(it, decision, ok, no){
+// ອະນຸມັດ/ບໍ່ອະນຸມັດ: ເອົາແຖວອອກທັນທີ ແລ້ວສົ່ງເຊີບເວີພື້ນຫຼັງ (ຖ້າລົ້ມເຫຼວ ຈະເອົາກັບຄືນ)
+function decide(it, decision, card){
   var note = '';
   if (decision === 'rejected'){
     note = window.prompt('ເຫດຜົນທີ່ບໍ່ອະນຸມັດ (ບໍ່ໃສ່ກໍໄດ້)', '');
     if (note === null) return;
   } else if (!window.confirm('ອະນຸມັດຄຳຂໍລາຂອງ ' + it.name + ' ?')) return;
-  ok.disabled = true; no.disabled = true;
+  lv.busy[it.id] = 1;
+  card.classList.add('gone');
+  leaveCount(visiblePending().length);
+  setTimeout(function(){ if (curTab === 'Leave') renderLeave(); }, 260);
+  var undo = function(msg){
+    delete lv.busy[it.id];
+    leaveCount(visiblePending().length);
+    if (curTab === 'Leave') renderLeave();
+    if (msg) window.alert(msg);
+  };
   api({ api: 'leaveDecide', id: it.id, decision: decision, note: note }).then(function(r){
-    if (r.status === 'badtoken'){ stopCamera('ໝົດເວລາເຂົ້າລະບົບ ກະລຸນາເຂົ້າໃໝ່'); return; }
-    if (r.status !== 'ok' && r.status !== 'done') window.alert('ບັນທຶກບໍ່ສຳເລັດ ກະລຸນາລອງໃໝ່');
-    return loadLeave().then(renderLeave);
-  }).catch(function(){
-    ok.disabled = false; no.disabled = false;
-    window.alert('ເຊື່ອມຕໍ່ບໍ່ໄດ້ ກະລຸນາລອງໃໝ່');
-  });
+    if (r.status === 'badtoken'){ undo(''); stopCamera('ໝົດເວລາເຂົ້າລະບົບ ກະລຸນາເຂົ້າໃໝ່'); return; }
+    if (r.status !== 'ok' && r.status !== 'done'){ undo('ບັນທຶກບໍ່ສຳເລັດ ກະລຸນາລອງໃໝ່'); return; }
+    if (lv.data) lv.data.pending = lv.data.pending.filter(function(x){ return x.id !== it.id; });
+    delete lv.busy[it.id]; cset('leave', lv.data);
+    abs.days = {}; save('c_absT', ''); mem.at = 0; save('c_mem', '');        // ການລາມີຜົນຕໍ່ລາຍຊື່ຂາດ/ສະມາຊິກ
+    loadLeave().then(function(){ if (curTab === 'Leave') renderLeave(); });
+  }).catch(function(){ undo('ເຊື່ອມຕໍ່ບໍ່ໄດ້ ກະລຸນາລອງໃໝ່'); });
 }
 
 // ---- ເມນູລຸ່ມ (ສະແກນ / ຂາດຮຽນ / ຂໍລາ) ----
-var curTab = 'Scan';
+var curTab = 'Scan', lastRoom = 'Abs';
+var TITLES = { Scan: 'ສະແກນ', Abs: 'ຫ້ອງ', Mem: 'ຫ້ອງ', Fund: 'ເງິນຄັງຫ້ອງ', Leave: 'ຄຳຂໍລາ' };
 function showTab(t){
   curTab = t;
+  if (t === 'Abs' || t === 'Mem') lastRoom = t;
   ['Scan', 'Abs', 'Mem', 'Fund', 'Leave'].forEach(function(x){ $('v' + x).classList.toggle('hidden', x !== t); });
-  Array.prototype.forEach.call(document.querySelectorAll('#nav .nb'), function(b){ b.classList.toggle('on', b.getAttribute('data-t') === t); });
+  var room = (t === 'Abs' || t === 'Mem');
+  $('roomSeg').classList.toggle('hidden', !room);
+  $('sgAbs').classList.toggle('on', t === 'Abs'); $('sgMem').classList.toggle('on', t === 'Mem');
+  $('pgT').textContent = TITLES[t]; $('pgS').textContent = '';
+  closeMenu();
+  var navT = room ? 'Room' : t;
+  Array.prototype.forEach.call(document.querySelectorAll('#nav .nb'), function(b){ b.classList.toggle('on', b.getAttribute('data-t') === navT); });
   try {                      // ຢູ່ແທັບອື່ນ ພັກກ້ອງໄວ້ (ກັບມາແລ້ວສະແກນຕໍ່ທັນທີ)
     if (scanner){
       if (t === 'Scan'){ if (scanner.getState && scanner.getState() === 3) scanner.resume(); }
@@ -600,10 +689,11 @@ function showTab(t){
   if (t === 'Abs'){ loadAbs(); startAbsTimer(); } else stopAbsTimer();
   if (t === 'Mem') loadMem();
   if (t === 'Fund') loadFund();
-  if (t === 'Leave'){ $('leaveBox').textContent = 'ກຳລັງໂຫຼດ...'; loadLeave().then(renderLeave); }
+  if (t === 'Leave') openLeave();
+  window.scrollTo(0, 0);
 }
 Array.prototype.forEach.call(document.querySelectorAll('#nav .nb'), function(b){
-  b.onclick = function(){ showTab(b.getAttribute('data-t')); };
+  b.onclick = function(){ var t = b.getAttribute('data-t'); showTab(t === 'Room' ? lastRoom : t); };
 });
 
 // ---- ສະຫຼຸບຄົນຂາດລາຍຄາບ (ໄວ: ໂຫຼດທັງມື້ເທື່ອດຽວ + ເກັບແຄຊ + ສະຫຼັບຄາບທັນທີ) ----
@@ -620,6 +710,7 @@ function fetchDay(key){
     if (r.status !== 'ok') return null;
     r._at = Date.now();
     abs.days[key] = abs.days[r.date] = { at: Date.now(), data: r };
+    if (r.date === r.today) cset('absT', r);
     return r;
   });
 }
@@ -789,7 +880,7 @@ function loadMem(){
   api({ api: 'members' }).then(function(r){
     if (r.status === 'badtoken'){ stopCamera('ໝົດເວລາເຂົ້າລະບົບ ກະລຸນາເຂົ້າໃໝ່'); return; }
     if (r.status !== 'ok'){ if (!mem.data) $('memBody').textContent = 'ໂຫຼດບໍ່ສຳເລັດ'; return; }
-    mem.data = r; mem.at = Date.now();
+    mem.data = r; mem.at = Date.now(); cset('mem', r);
     if (curTab === 'Mem') renderMem();
   }).catch(function(){ if (!mem.data) $('memBody').textContent = 'ໂຫຼດບໍ່ສຳເລັດ ກວດອິນເຕີເນັດ'; });
 }
@@ -873,7 +964,7 @@ function loadFund(force){
   return api({ api: 'fund' }).then(function(r){
     if (r.status === 'badtoken'){ stopCamera('ໝົດເວລາເຂົ້າລະບົບ ກະລຸນາເຂົ້າໃໝ່'); return; }
     if (r.status !== 'ok'){ if (!fund.data) $('fundBody').textContent = 'ໂຫຼດບໍ່ສຳເລັດ'; return; }
-    fund.data = r; fund.at = Date.now();
+    fund.data = r; fund.at = Date.now(); cset('fund', r);
     if (curTab === 'Fund') renderFund();
   }).catch(function(){ if (!fund.data) $('fundBody').textContent = 'ໂຫຼດບໍ່ສຳເລັດ ກວດອິນເຕີເນັດ'; });
 }
@@ -1064,6 +1155,27 @@ document.addEventListener('click', function(){ beepInit(); try { if (ac && ac.st
   var noauto = ''; try { noauto = sessionStorage.getItem('noauto') || ''; } catch(e){}
   if (!noauto && API_URL.indexOf('/exec') >= 0 && load('lcode') && load('lpass')) begin(load('lcode'), load('lpass'));
 })();
+
+// ---- ເມນູວົງມົນ (ໂຫຼດໃໝ່ / ອອກຈາກລະບົບ) ----
+var scrim = null;
+function closeMenu(){ $('avMenu').classList.add('hidden'); $('avBtn').setAttribute('aria-expanded', 'false'); if (scrim){ scrim.remove(); scrim = null; } }
+$('avBtn').onclick = function(){
+  if (!$('avMenu').classList.contains('hidden')){ closeMenu(); return; }
+  var c = load('lcode'), nm = roster[c] || '';
+  $('avWho').textContent = ''; $('avWho').appendChild(document.createTextNode(nm || c)); var sm = document.createElement('small'); sm.textContent = 'ລະຫັດ ' + c; $('avWho').appendChild(sm);
+  scrim = document.createElement('div'); scrim.className = 'scrim'; scrim.onclick = closeMenu; document.body.appendChild(scrim);
+  $('avMenu').classList.remove('hidden'); $('avBtn').setAttribute('aria-expanded', 'true');
+};
+$('avReload').onclick = function(){
+  closeMenu();
+  abs.days = {}; mem.at = 0; fund.at = 0; lv.at = 0;
+  if (curTab === 'Abs') loadAbs(true); else if (curTab === 'Mem') loadMem(); else if (curTab === 'Fund') loadFund(true); else if (curTab === 'Leave') openLeave(); else bootLoad();
+};
+$('stop').addEventListener('click', closeMenu);
+$('sgAbs').onclick = function(){ showTab('Abs'); };
+$('sgMem').onclick = function(){ showTab('Mem'); };
+function setAvatar(){ var c = load('lcode'), nm = roster[c] || c || 'ຫ'; $('avBtn').textContent = String(nm).trim().charAt(0) || 'ຫ'; }
+initCache();
 </script>
 </body>
 </html>
