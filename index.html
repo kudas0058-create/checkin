@@ -149,12 +149,13 @@
   <button class="sec" id="tcQuick" type="button" style="margin-top:0">☐ ອາຈານບໍ່ມາສອນ? ກົດບ່ອນນີ້</button>
   <div id="log" style="margin-top:12px"></div>
  </div>
- <div class="seg hidden" id="roomSeg"><button type="button" id="sgAbs" class="on">ສະຫຼຸບຄົນຂາດ</button><button type="button" id="sgMem">ສະມາຊິກ</button></div>
+ <div class="seg hidden" id="roomSeg"><button type="button" id="sgAbs" class="on">ສະຫຼຸບຄົນຂາດ</button><button type="button" id="sgMem">ສະມາຊິກ</button><button type="button" id="sgTerm">ເທີມ</button></div>
  <div id="vAbs" class="hidden">
   <div class="vh"><h2>ສະຫຼຸບຄົນຂາດ</h2>
     <div class="dnav"><button id="dPrev" aria-label="ມື້ກ່ອນ">◀</button><span class="dlab" id="dLab"></span><button id="dNext" aria-label="ມື້ຕໍ່ໄປ">▶</button></div></div>
   <div id="absBody"></div>
  </div>
+ <div id="vTerm" class="hidden"><div id="termBody"></div></div>
  <div id="vMem" class="hidden">
   <div class="vh"><h2>ສະມາຊິກ</h2><span class="dlab" id="memCount"></span></div>
   <input id="memQ" type="search" placeholder="🔍 ຄົ້ນຫາຊື່ ຫຼື ລະຫັດ" autocomplete="off" style="margin-bottom:8px">
@@ -668,14 +669,14 @@ function decide(it, decision, card){
 
 // ---- ເມນູລຸ່ມ (ສະແກນ / ຂາດຮຽນ / ຂໍລາ) ----
 var curTab = 'Scan', lastRoom = 'Abs';
-var TITLES = { Scan: 'ສະແກນ', Abs: 'ຫ້ອງ', Mem: 'ຫ້ອງ', Fund: 'ເງິນຄັງຫ້ອງ', Leave: 'ຄຳຂໍລາ' };
+var TITLES = { Scan: 'ສະແກນ', Abs: 'ຫ້ອງ', Mem: 'ຫ້ອງ', Term: 'ຫ້ອງ', Fund: 'ເງິນຄັງຫ້ອງ', Leave: 'ຄຳຂໍລາ' };
 function showTab(t){
   curTab = t;
-  if (t === 'Abs' || t === 'Mem') lastRoom = t;
-  ['Scan', 'Abs', 'Mem', 'Fund', 'Leave'].forEach(function(x){ $('v' + x).classList.toggle('hidden', x !== t); });
-  var room = (t === 'Abs' || t === 'Mem');
+  if (t === 'Abs' || t === 'Mem' || t === 'Term') lastRoom = t;
+  ['Scan', 'Abs', 'Mem', 'Term', 'Fund', 'Leave'].forEach(function(x){ $('v' + x).classList.toggle('hidden', x !== t); });
+  var room = (t === 'Abs' || t === 'Mem' || t === 'Term');
   $('roomSeg').classList.toggle('hidden', !room);
-  $('sgAbs').classList.toggle('on', t === 'Abs'); $('sgMem').classList.toggle('on', t === 'Mem');
+  $('sgAbs').classList.toggle('on', t === 'Abs'); $('sgMem').classList.toggle('on', t === 'Mem'); $('sgTerm').classList.toggle('on', t === 'Term');
   $('pgT').textContent = TITLES[t]; $('pgS').textContent = '';
   closeMenu();
   var navT = room ? 'Room' : t;
@@ -688,6 +689,7 @@ function showTab(t){
   } catch(e){}
   if (t === 'Abs'){ loadAbs(); startAbsTimer(); } else stopAbsTimer();
   if (t === 'Mem') loadMem();
+  if (t === 'Term') loadTerm();
   if (t === 'Fund') loadFund();
   if (t === 'Leave') openLeave();
   window.scrollTo(0, 0);
@@ -1175,6 +1177,84 @@ $('stop').addEventListener('click', closeMenu);
 $('sgAbs').onclick = function(){ showTab('Abs'); };
 $('sgMem').onclick = function(){ showTab('Mem'); };
 function setAvatar(){ var c = load('lcode'), nm = roster[c] || c || 'ຫ'; $('avBtn').textContent = String(nm).trim().charAt(0) || 'ຫ'; }
+
+// ================= ເທີມ (ເປີດ/ປິດເທີມເອງ + ສະຫຼຸບໃນຊີດ) =================
+var term = { data: null };
+function loadTerm(){
+  var box = $('termBody');
+  if (term.data) renderTerm(); else box.textContent = 'ກຳລັງໂຫຼດ...';
+  api({ api: 'termState' }).then(function(r){
+    if (r.status !== 'ok'){ if (!term.data) box.textContent = 'ໂຫຼດບໍ່ສຳເລັດ (ຕ້ອງ Deploy Code.gs ເວີຊັນໃໝ່ກ່ອນ)'; return; }
+    term.data = r; if (curTab === 'Term') renderTerm();
+  }).catch(function(){ if (!term.data) box.textContent = 'ເຊື່ອມຕໍ່ບໍ່ໄດ້'; });
+}
+function termChanged(){ abs.days = {}; mem.at = 0; save('c_absT', ''); save('c_mem', ''); }
+function renderTerm(){
+  var d = term.data, box = $('termBody'); box.innerHTML = '';
+  $('pgS').textContent = d.open ? d.open.name + ' · ຕັ້ງແຕ່ ' + d.open.from : 'ຍັງບໍ່ໄດ້ເປີດເທີມ';
+  var info = mk('div', 'card');
+  info.appendChild(mk('div', 'n', 'ກົດການນັບຂາດ'));
+  info.appendChild(mk('div', 's', 'ຕົວຫານ = ຈຳນວນຄັ້ງທີ່ອາຈານຂຶ້ນສອນຈິງໃນເທີມ (ແຍກຕາມວິຊາ) · ຂາດ 2 ຈາກ 10 = 20% · ລາທີ່ອະນຸມັດ = ບໍ່ນັບຂາດ · ມາສາຍ = ນັບເຄິ່ງຂາດ · ອາຈານງົດສອນ = ນັບເປັນ "ອາຈານຂາດສອນ" ແຍກຕ່າງຫາກ (ບໍ່ກະທົບນັກຮຽນ) · ເກນ ' + d.maxAbsentPct + '%'));
+  box.appendChild(info);
+  if (!d.open){
+    var f = mk('div', 'card');
+    f.appendChild(mk('div', 'n', 'ເປີດເທີມໃໝ່'));
+    var nm = document.createElement('input'); nm.type = 'text'; nm.maxLength = 40; nm.placeholder = 'ຊື່ເທີມ ເຊັ່ນ ເທີມ 1';
+    nm.value = 'ເທີມ ' + (d.closed.length + 1);
+    var dt = document.createElement('input'); dt.type = 'date'; dt.value = d.firstDate || ymdLocal(new Date());
+    f.appendChild(mk('div', 's', 'ຊື່ເທີມ')); f.appendChild(nm);
+    f.appendChild(mk('div', 's', 'ເລີ່ມນັບຕັ້ງແຕ່ວັນທີ (ຕັ້ງຕົ້ນ = ວັນທຳອິດທີ່ມີການສະແກນ)')); f.appendChild(dt);
+    var go = mk('button', '', 'ເປີດເທີມ'); go.type = 'button';
+    go.onclick = function(){
+      if (!nm.value.trim() || !dt.value) return;
+      go.disabled = true; go.textContent = 'ກຳລັງບັນທຶກ...';
+      api({ api: 'termStart', name: nm.value.trim(), from: dt.value }).then(function(r){
+        if (r.status === 'ok'){ termChanged(); term.data = null; loadTerm(); return; }
+        go.disabled = false; go.textContent = 'ເປີດເທີມ';
+        window.alert(r.status === 'hasopen' ? 'ມີເທີມທີ່ເປີດຢູ່ແລ້ວ' : r.status === 'dupname' ? 'ຊື່ເທີມຊ້ຳ' : 'ບັນທຶກບໍ່ສຳເລັດ');
+      }).catch(function(){ go.disabled = false; go.textContent = 'ເປີດເທີມ'; window.alert('ເຊື່ອມຕໍ່ບໍ່ໄດ້'); });
+    };
+    f.appendChild(go); box.appendChild(f);
+  } else {
+    var c = mk('div', 'card');
+    c.appendChild(mk('div', 'n', d.open.name + ' (ກຳລັງດຳເນີນ)'));
+    if (!d.live || !d.live.length) c.appendChild(mk('div', 's', 'ຍັງບໍ່ມີຄາບທີ່ສອນໃນເທີມນີ້'));
+    else {
+      var head = mk('div', 's', 'ສະຫຼຸບຕາມວິຊາ (ອັບເດດສົດຈາກຂໍ້ມູນເຊັກຊື່)');
+      c.appendChild(head);
+      d.live.forEach(function(x){
+        var row = mk('div', 's', x.name + ' · ຂຶ້ນສອນ ' + x.held + ' ຄັ້ງ · ອາຈານງົດ ' + x.teacher + ' · ' + (x.over ? '⚠ ເກີນເກນ ' + x.over + ' ຄົນ' : 'ປອດໄພ'));
+        row.style.padding = '6px 0'; row.style.borderBottom = '1px solid #eef1f7';
+        c.appendChild(row);
+      });
+    }
+    var tb = mk('button', 'sec', '📄 ອັບເດດແຖບສະຫຼຸບໃນ Google Sheet'); tb.type = 'button';
+    tb.onclick = function(){
+      tb.disabled = true; tb.textContent = 'ກຳລັງສ້າງແຖບ...';
+      api({ api: 'termTabs', id: d.open.id }).then(function(r){
+        tb.disabled = false; tb.textContent = '📄 ອັບເດດແຖບສະຫຼຸບໃນ Google Sheet';
+        window.alert(r.status === 'ok' ? 'ສ້າງ/ອັບເດດ ' + r.tabs + ' ແຖບ (ຊື່ຂຶ້ນຕົ້ນດ້ວຍ "ສະຫຼຸບ") ແລ້ວ' : 'ບໍ່ສຳເລັດ');
+      }).catch(function(){ tb.disabled = false; tb.textContent = '📄 ອັບເດດແຖບສະຫຼຸບໃນ Google Sheet'; window.alert('ເຊື່ອມຕໍ່ບໍ່ໄດ້'); });
+    };
+    c.appendChild(tb);
+    var cl = mk('button', 'red', '🔒 ປິດເທີມ'); cl.type = 'button';
+    cl.onclick = function(){
+      if (!window.confirm('ປິດ ' + d.open.name + ' ?\nລະບົບຈະສ້າງແຖບສະຫຼຸບແຍກຕາມວິຊາໃນ Google Sheet ແລ້ວປິດເທີມ (ນັບຄາບໃໝ່ຕໍ່ເມື່ອເປີດເທີມໃໝ່)')) return;
+      cl.disabled = true; cl.textContent = 'ກຳລັງສ້າງສະຫຼຸບ...';
+      api({ api: 'termClose', id: d.open.id }).then(function(r){
+        if (r.status === 'ok' || r.status === 'done'){ termChanged(); term.data = null; window.alert('ປິດເທີມແລ້ວ · ສ້າງ ' + (r.tabs || 0) + ' ແຖບສະຫຼຸບໃນ Google Sheet'); loadTerm(); return; }
+        cl.disabled = false; cl.textContent = '🔒 ປິດເທີມ'; window.alert('ປິດເທີມບໍ່ສຳເລັດ ກະລຸນາລອງໃໝ່');
+      }).catch(function(){ cl.disabled = false; cl.textContent = '🔒 ປິດເທີມ'; window.alert('ເຊື່ອມຕໍ່ບໍ່ໄດ້'); });
+    };
+    c.appendChild(cl); box.appendChild(c);
+  }
+  if (d.closed && d.closed.length){
+    var p = mk('div', 'card'); p.appendChild(mk('div', 'n', 'ເທີມທີ່ປິດແລ້ວ'));
+    d.closed.forEach(function(t){ p.appendChild(mk('div', 's', t.name + ' · ' + t.from + ' – ' + t.to)); });
+    box.appendChild(p);
+  }
+}
+$('sgTerm').onclick = function(){ showTab('Term'); };
 initCache();
 </script>
 </body>
