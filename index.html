@@ -113,6 +113,28 @@
   .tag.sync{background:#fff4e0;color:#7a3a0a}
   nav#nav{background:#fff}
   .stale{font-size:12px;color:#8b94a5;text-align:center;margin:4px 0 8px}
+
+  /* ===== ໜ້າເທີມ ===== */
+  .tcard{background:#fff;border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(40,70,140,.07)}
+  .tcard.tl{padding:4px 16px}
+  .trow{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .tbig{font-size:21px;font-weight:800}.tsm{font-size:13px;color:#5b6577;margin-top:4px;line-height:1.5}
+  .tlbl{font-size:13px;font-weight:700;margin:12px 2px 6px}
+  .tcard input{width:100%;box-sizing:border-box;padding:13px 14px;border:1.5px solid #dfe6f3;border-radius:14px;font-size:16px;background:#fff}
+  .tsec{font-size:13px;font-weight:700;color:#5b6577;margin:16px 4px 8px}
+  .tpill{padding:4px 11px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
+  .tpill.g{background:#dff3e6;color:#14532d}.tpill.r{background:#fde4e1;color:#9b1c12}.tpill.n{background:#e8ecf4;color:#445}
+  .t3{display:flex;gap:8px;margin-top:14px}
+  .tst{flex:1;background:#f4f7fc;border-radius:14px;padding:10px 4px;text-align:center}
+  .tst b{display:block;font-size:24px;line-height:1.2}.tst span{font-size:11.5px;color:#5b6577}
+  .tst.pu b{color:#7c3aed}.tst.rd b{color:#d33}
+  .trw{display:flex;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid #eef1f7}.trw:last-child{border:0}
+  .tgr{flex:1;min-width:0}.tgr b{display:block;font-size:15px}.tgr small{display:block;color:#6b7589;font-size:12.5px;margin-top:2px}
+  button.tmain{width:100%;margin:16px 0 0;padding:15px;border-radius:16px;font-size:17px;font-weight:800}
+  button.tsec2{width:100%;margin:2px 0 10px;padding:14px;border-radius:16px;background:#e8eefb;color:#1e3a8a;font-size:15px;font-weight:700}
+  button.tclose{width:100%;margin:0 0 6px;padding:13px;border-radius:16px;background:#fff;color:#c0362c;border:1.5px solid #f2c4bf;font-size:15px;font-weight:700}
+  .trules{background:#fff;border-radius:16px;padding:12px 16px;margin:14px 0 8px;font-size:13px;color:#445}
+  .trules summary{font-weight:700;cursor:pointer;min-height:24px}.trules .tr{margin-top:8px;line-height:1.5;color:#5b6577}
 </style>
 </head>
 <body>
@@ -1191,20 +1213,31 @@ function loadTerm(){
 function termChanged(){ abs.days = {}; mem.at = 0; save('c_absT', ''); save('c_mem', ''); }
 function renderTerm(){
   var d = term.data, box = $('termBody'); box.innerHTML = '';
-  $('pgS').textContent = d.open ? d.open.name + ' · ຕັ້ງແຕ່ ' + d.open.from : 'ຍັງບໍ່ໄດ້ເປີດເທີມ';
-  var info = mk('div', 'card');
-  info.appendChild(mk('div', 'n', 'ກົດການນັບຂາດ'));
-  info.appendChild(mk('div', 's', 'ຕົວຫານ = ຈຳນວນຄັ້ງທີ່ອາຈານຂຶ້ນສອນຈິງໃນເທີມ (ແຍກຕາມວິຊາ) · ຂາດ 2 ຈາກ 10 = 20% · ລາທີ່ອະນຸມັດ = ບໍ່ນັບຂາດ · ມາສາຍ = ນັບເຄິ່ງຂາດ · ອາຈານງົດສອນ = ນັບເປັນ "ອາຈານຂາດສອນ" ແຍກຕ່າງຫາກ (ບໍ່ກະທົບນັກຮຽນ) · ເກນ ' + d.maxAbsentPct + '%'));
-  box.appendChild(info);
+  $('pgS').textContent = d.open ? d.open.name : 'ຍັງບໍ່ໄດ້ເປີດເທີມ';
+  function pill(text, cls){ return mk('span', 'tpill ' + cls, text); }
+  function rules(){
+    var dt = document.createElement('details'); dt.className = 'trules';
+    dt.appendChild(mk('summary', '', 'ກົດການນັບຂາດ'));
+    ['ຕົວຫານ = ຈຳນວນຄັ້ງທີ່ອາຈານຂຶ້ນສອນຈິງໃນເທີມ (ແຍກຕາມວິຊາ) ຂາດ 2 ຈາກ 10 = 20%',
+     'ລາທີ່ອະນຸມັດ = ບໍ່ນັບຂາດ', 'ມາສາຍ = ນັບເຄິ່ງຂາດ',
+     'ອາຈານງົດສອນ = ນັບເປັນ "ອາຈານບໍ່ຂຶ້ນສອນ" ແຍກຕ່າງຫາກ ບໍ່ກະທົບນັກຮຽນ',
+     'ເກນຂາດສູງສຸດ ' + d.maxAbsentPct + '%'].forEach(function(t){ dt.appendChild(mk('div', 'tr', t)); });
+    return dt;
+  }
   if (!d.open){
-    var f = mk('div', 'card');
-    f.appendChild(mk('div', 'n', 'ເປີດເທີມໃໝ່'));
-    var nm = document.createElement('input'); nm.type = 'text'; nm.maxLength = 40; nm.placeholder = 'ຊື່ເທີມ ເຊັ່ນ ເທີມ 1';
-    nm.value = 'ເທີມ ' + (d.closed.length + 1);
+    var hd = mk('div', 'tcard');
+    hd.appendChild(mk('div', 'tbig', 'ຍັງບໍ່ໄດ້ເປີດເທີມ'));
+    hd.appendChild(mk('div', 'tsm', 'ຕອນນີ້ລະບົບນັບທຸກຄາບທີ່ມີ ເປີດເທີມເພື່ອເລີ່ມນັບໃໝ່ແຍກຕາມເທີມ'));
+    box.appendChild(hd);
+    var f = mk('div', 'tcard');
+    f.appendChild(mk('div', 'tlbl', 'ຊື່ເທີມ'));
+    var nm = document.createElement('input'); nm.type = 'text'; nm.maxLength = 40; nm.value = 'ເທີມ ' + (d.closed.length + 1);
+    f.appendChild(nm);
+    f.appendChild(mk('div', 'tlbl', 'ເລີ່ມນັບຕັ້ງແຕ່ວັນທີ'));
     var dt = document.createElement('input'); dt.type = 'date'; dt.value = d.firstDate || ymdLocal(new Date());
-    f.appendChild(mk('div', 's', 'ຊື່ເທີມ')); f.appendChild(nm);
-    f.appendChild(mk('div', 's', 'ເລີ່ມນັບຕັ້ງແຕ່ວັນທີ (ຕັ້ງຕົ້ນ = ວັນທຳອິດທີ່ມີການສະແກນ)')); f.appendChild(dt);
-    var go = mk('button', '', 'ເປີດເທີມ'); go.type = 'button';
+    f.appendChild(dt);
+    f.appendChild(mk('div', 'tsm', 'ຄ່າເລີ່ມຕົ້ນ = ວັນທຳອິດທີ່ມີການສະແກນ'));
+    var go = mk('button', 'tmain', 'ເປີດເທີມ'); go.type = 'button';
     go.onclick = function(){
       if (!nm.value.trim() || !dt.value) return;
       go.disabled = true; go.textContent = 'ກຳລັງບັນທຶກ...';
@@ -1216,19 +1249,30 @@ function renderTerm(){
     };
     f.appendChild(go); box.appendChild(f);
   } else {
-    var c = mk('div', 'card');
-    c.appendChild(mk('div', 'n', d.open.name + ' (ກຳລັງດຳເນີນ)'));
-    if (!d.live || !d.live.length) c.appendChild(mk('div', 's', 'ຍັງບໍ່ມີຄາບທີ່ສອນໃນເທີມນີ້'));
-    else {
-      var head = mk('div', 's', 'ສະຫຼຸບຕາມວິຊາ (ອັບເດດສົດຈາກຂໍ້ມູນເຊັກຊື່)');
-      c.appendChild(head);
-      d.live.forEach(function(x){
-        var row = mk('div', 's', x.name + ' · ຂຶ້ນສອນ ' + x.held + ' ຄັ້ງ · ອາຈານງົດ ' + x.teacher + ' · ' + (x.over ? '⚠ ເກີນເກນ ' + x.over + ' ຄົນ' : 'ປອດໄພ'));
-        row.style.padding = '6px 0'; row.style.borderBottom = '1px solid #eef1f7';
-        c.appendChild(row);
-      });
-    }
-    var tb = mk('button', 'sec', '📄 ອັບເດດແຖບສະຫຼຸບໃນ Google Sheet'); tb.type = 'button';
+    var live = d.live || [], held = 0, tch = 0, over = 0;
+    live.forEach(function(x){ held += x.held; tch += x.teacher; over += x.over; });
+    var top = mk('div', 'tcard');
+    var tr = mk('div', 'trow'); tr.appendChild(mk('div', 'tbig', d.open.name)); tr.appendChild(pill('ກຳລັງດຳເນີນ', 'g'));
+    top.appendChild(tr);
+    top.appendChild(mk('div', 'tsm', 'ເລີ່ມ ' + d.open.from));
+    var st3 = mk('div', 't3');
+    [[held, 'ຄາບທີ່ສອນ', ''], [tch, 'ອາຈານບໍ່ຂຶ້ນສອນ', 'pu'], [over, 'ຄົນເກີນເກນ', over ? 'rd' : '']].forEach(function(x){
+      var c = mk('div', 'tst ' + x[2]); c.appendChild(mk('b', '', String(x[0]))); c.appendChild(mk('span', '', x[1])); st3.appendChild(c);
+    });
+    top.appendChild(st3); box.appendChild(top);
+    box.appendChild(mk('div', 'tsec', 'ແຍກຕາມວິຊາ'));
+    var lst = mk('div', 'tcard tl');
+    if (!live.length) lst.appendChild(mk('div', 'tsm', 'ຍັງບໍ່ມີຄາບທີ່ສອນໃນເທີມນີ້'));
+    live.forEach(function(x){
+      var r = mk('div', 'trw');
+      var l = mk('div', 'tgr'); l.appendChild(mk('b', '', x.name));
+      l.appendChild(mk('small', '', 'ຂຶ້ນສອນ ' + x.held + ' ຄັ້ງ' + (x.teacher ? ' · ອາຈານບໍ່ຂຶ້ນສອນ ' + x.teacher : '')));
+      r.appendChild(l);
+      r.appendChild(x.over ? pill('⚠ ' + x.over + ' ຄົນ', 'r') : pill('ປອດໄພ', 'g'));
+      lst.appendChild(r);
+    });
+    box.appendChild(lst);
+    var tb = mk('button', 'tsec2', '📄 ອັບເດດແຖບສະຫຼຸບໃນ Google Sheet'); tb.type = 'button';
     tb.onclick = function(){
       tb.disabled = true; tb.textContent = 'ກຳລັງສ້າງແຖບ...';
       api({ api: 'termTabs', id: d.open.id }).then(function(r){
@@ -1236,8 +1280,8 @@ function renderTerm(){
         window.alert(r.status === 'ok' ? 'ສ້າງ/ອັບເດດ ' + r.tabs + ' ແຖບ (ຊື່ຂຶ້ນຕົ້ນດ້ວຍ "ສະຫຼຸບ") ແລ້ວ' : 'ບໍ່ສຳເລັດ');
       }).catch(function(){ tb.disabled = false; tb.textContent = '📄 ອັບເດດແຖບສະຫຼຸບໃນ Google Sheet'; window.alert('ເຊື່ອມຕໍ່ບໍ່ໄດ້'); });
     };
-    c.appendChild(tb);
-    var cl = mk('button', 'red', '🔒 ປິດເທີມ'); cl.type = 'button';
+    box.appendChild(tb);
+    var cl = mk('button', 'tclose', '🔒 ປິດເທີມ'); cl.type = 'button';
     cl.onclick = function(){
       if (!window.confirm('ປິດ ' + d.open.name + ' ?\nລະບົບຈະສ້າງແຖບສະຫຼຸບແຍກຕາມວິຊາໃນ Google Sheet ແລ້ວປິດເທີມ (ນັບຄາບໃໝ່ຕໍ່ເມື່ອເປີດເທີມໃໝ່)')) return;
       cl.disabled = true; cl.textContent = 'ກຳລັງສ້າງສະຫຼຸບ...';
@@ -1246,13 +1290,18 @@ function renderTerm(){
         cl.disabled = false; cl.textContent = '🔒 ປິດເທີມ'; window.alert('ປິດເທີມບໍ່ສຳເລັດ ກະລຸນາລອງໃໝ່');
       }).catch(function(){ cl.disabled = false; cl.textContent = '🔒 ປິດເທີມ'; window.alert('ເຊື່ອມຕໍ່ບໍ່ໄດ້'); });
     };
-    c.appendChild(cl); box.appendChild(c);
+    box.appendChild(cl);
   }
   if (d.closed && d.closed.length){
-    var p = mk('div', 'card'); p.appendChild(mk('div', 'n', 'ເທີມທີ່ປິດແລ້ວ'));
-    d.closed.forEach(function(t){ p.appendChild(mk('div', 's', t.name + ' · ' + t.from + ' – ' + t.to)); });
+    box.appendChild(mk('div', 'tsec', 'ເທີມທີ່ປິດແລ້ວ'));
+    var p = mk('div', 'tcard tl');
+    d.closed.forEach(function(t){
+      var r = mk('div', 'trw'); var l = mk('div', 'tgr'); l.appendChild(mk('b', '', t.name)); l.appendChild(mk('small', '', t.from + ' – ' + t.to));
+      r.appendChild(l); r.appendChild(pill('ປິດແລ້ວ', 'n')); p.appendChild(r);
+    });
     box.appendChild(p);
   }
+  box.appendChild(rules());
 }
 $('sgTerm').onclick = function(){ showTab('Term'); };
 initCache();
