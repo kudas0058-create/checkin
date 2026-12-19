@@ -135,6 +135,17 @@
   button.tclose{width:100%;margin:0 0 6px;padding:13px;border-radius:16px;background:#fff;color:#c0362c;border:1.5px solid #f2c4bf;font-size:15px;font-weight:700}
   .trules{background:#fff;border-radius:16px;padding:12px 16px;margin:14px 0 8px;font-size:13px;color:#445}
   .trules summary{font-weight:700;cursor:pointer;min-height:24px}.trules .tr{margin-top:8px;line-height:1.5;color:#5b6577}
+
+  #annBody .tmain{margin-bottom:12px}
+  .abig{font-size:17px;font-weight:800;margin:8px 0 2px;line-height:1.4}
+  .tpill.a-exam{background:#ede7ff;color:#4c2fb0}.tpill.a-gen{background:#e1ecff;color:#173d8a}.tpill.a-urg{background:#fde4e1;color:#9b1c12}
+  .aexp{opacity:.6}.tcard.gone{opacity:0;transform:translateX(30px);transition:all .25s}
+  .aacts{display:flex;gap:8px;margin-top:12px}
+  button.abtn{flex:1;margin:0;padding:11px;border-radius:12px;background:#e8eefb;color:#1e3a8a;font-size:14px;font-weight:700}button.abtn.d{background:#fde4e1;color:#9b1c12}
+  .atp{display:flex;gap:6px}.atp button{flex:1;margin:0;padding:11px 4px;border-radius:12px;background:#fff;color:#334;border:1.5px solid #dfe6f3;font-size:14px;font-weight:600}.atp button.on{background:#ede7ff;border-color:#7a5af8;color:#35208a}
+  .tcard textarea{width:100%;box-sizing:border-box;padding:13px 14px;border:1.5px solid #dfe6f3;border-radius:14px;font-size:16px;font-family:inherit;resize:vertical}
+  .arow{display:flex;gap:8px}.arow input{flex:1;min-width:0}
+  .ahide{display:flex;align-items:center;gap:8px;margin:14px 2px 0;font-size:14px}.ahide input{width:20px;height:20px;flex:none;margin:0;padding:0}
 </style>
 </head>
 <body>
@@ -142,9 +153,9 @@
 <div id="setup" class="wrap setup">
   <h1 class="ttl">ລະບົບສະແກນເຂົ້າຮຽນ</h1>
   <div class="card">
-    <label>ລະຫັດ</label>
+    <label>ID</label>
     <input id="code" inputmode="numeric" autocomplete="username" placeholder="ລະຫັດຂອງທ່ານ">
-    <label>ລະຫັດຜ່ານພິເສດ</label>
+    <label>ລະຫັດຜ່ານ</label>
     <input id="pass" type="password" inputmode="numeric" autocomplete="current-password" placeholder="ລະຫັດຜ່ານສ່ວນຕົວ">
     <button id="start">ເລີ່ມສະແກນ</button>
     <button id="forget" class="link" type="button">ລ້າງຂໍ້ມູນທີ່ຈື່ໄວ້</button>
@@ -158,6 +169,7 @@
   <button type="button" class="avb" id="avBtn" aria-label="ເມນູ" aria-expanded="false">ຫ</button>
   <div class="menu hidden" id="avMenu" role="menu">
    <div class="who" id="avWho"></div>
+   <button type="button" class="mi" id="avAnn" role="menuitem">📢 ປະກາດແຈ້ງເຕືອນ</button>
    <button type="button" class="mi" id="avReload" role="menuitem">🔄 ໂຫຼດຂໍ້ມູນໃໝ່</button>
    <button type="button" class="mi" id="stop" role="menuitem">⏹ ຢຸດສະແກນ / ອອກຈາກລະບົບ</button>
   </div></div>
@@ -177,6 +189,7 @@
     <div class="dnav"><button id="dPrev" aria-label="ມື້ກ່ອນ">◀</button><span class="dlab" id="dLab"></span><button id="dNext" aria-label="ມື້ຕໍ່ໄປ">▶</button></div></div>
   <div id="absBody"></div>
  </div>
+ <div id="vAnn" class="hidden"><div id="annBody"></div></div>
  <div id="vTerm" class="hidden"><div id="termBody"></div></div>
  <div id="vMem" class="hidden">
   <div class="vh"><h2>ສະມາຊິກ</h2><span class="dlab" id="memCount"></span></div>
@@ -691,11 +704,11 @@ function decide(it, decision, card){
 
 // ---- ເມນູລຸ່ມ (ສະແກນ / ຂາດຮຽນ / ຂໍລາ) ----
 var curTab = 'Scan', lastRoom = 'Abs';
-var TITLES = { Scan: 'ສະແກນ', Abs: 'ຫ້ອງ', Mem: 'ຫ້ອງ', Term: 'ຫ້ອງ', Fund: 'ເງິນຄັງຫ້ອງ', Leave: 'ຄຳຂໍລາ' };
+var TITLES = { Scan: 'ສະແກນ', Abs: 'ຫ້ອງ', Mem: 'ຫ້ອງ', Term: 'ຫ້ອງ', Ann: 'ປະກາດ', Fund: 'ເງິນຄັງຫ້ອງ', Leave: 'ຄຳຂໍລາ' };
 function showTab(t){
   curTab = t;
   if (t === 'Abs' || t === 'Mem' || t === 'Term') lastRoom = t;
-  ['Scan', 'Abs', 'Mem', 'Term', 'Fund', 'Leave'].forEach(function(x){ $('v' + x).classList.toggle('hidden', x !== t); });
+  ['Scan', 'Abs', 'Mem', 'Term', 'Ann', 'Fund', 'Leave'].forEach(function(x){ $('v' + x).classList.toggle('hidden', x !== t); });
   var room = (t === 'Abs' || t === 'Mem' || t === 'Term');
   $('roomSeg').classList.toggle('hidden', !room);
   $('sgAbs').classList.toggle('on', t === 'Abs'); $('sgMem').classList.toggle('on', t === 'Mem'); $('sgTerm').classList.toggle('on', t === 'Term');
@@ -712,6 +725,7 @@ function showTab(t){
   if (t === 'Abs'){ loadAbs(); startAbsTimer(); } else stopAbsTimer();
   if (t === 'Mem') loadMem();
   if (t === 'Term') loadTerm();
+  if (t === 'Ann') loadAnn();
   if (t === 'Fund') loadFund();
   if (t === 'Leave') openLeave();
   window.scrollTo(0, 0);
@@ -1304,6 +1318,97 @@ function renderTerm(){
   box.appendChild(rules());
 }
 $('sgTerm').onclick = function(){ showTab('Term'); };
+
+// ================= ປະກາດແຈ້ງເຕືອນ (ສອບ / ທົ່ວໄປ / ດ່ວນ) =================
+var ann = { data: null, form: null };
+var ANN_T = { exam: ['📝', 'ສອບ', 'a-exam'], gen: ['🔔', 'ທົ່ວໄປ', 'a-gen'], urgent: ['❗', 'ດ່ວນ', 'a-urg'] };
+function loadAnn(){
+  var box = $('annBody');
+  if (ann.data) renderAnn(); else box.textContent = 'ກຳລັງໂຫຼດ...';
+  api({ api: 'annList' }).then(function(r){
+    if (r.status !== 'ok'){ if (!ann.data) box.textContent = 'ໂຫຼດບໍ່ສຳເລັດ (ຕ້ອງ Deploy Code.gs ເວີຊັນໃໝ່ກ່ອນ)'; return; }
+    ann.data = r.items; if (curTab === 'Ann') renderAnn();
+  }).catch(function(){ if (!ann.data) box.textContent = 'ເຊື່ອມຕໍ່ບໍ່ໄດ້'; });
+}
+function annWhen(a){
+  if (!a.date) return 'ບໍ່ລະບຸວັນ';
+  var t = a.days === null ? '' : a.days < 0 ? ' · ຜ່ານມາແລ້ວ ' + (-a.days) + ' ວັນ' : a.days === 0 ? ' · ມື້ນີ້' : a.days === 1 ? ' · ມື້ອື່ນ' : ' · ອີກ ' + a.days + ' ວັນ';
+  return a.date + (a.time ? ' ' + a.time : '') + t;
+}
+function renderAnn(){
+  var box = $('annBody'); box.innerHTML = '';
+  var items = ann.data || [];
+  $('pgS').textContent = items.length ? 'ກຳລັງສະແດງ ' + items.filter(function(a){ return !a.expired; }).length + ' ລາຍການ' : '';
+  if (ann.form){ box.appendChild(annForm(ann.form)); return; }
+  var add = mk('button', 'tmain', '＋ ປະກາດໃໝ່'); add.type = 'button';
+  add.onclick = function(){ ann.form = { type: 'exam', title: '', text: '', date: '', time: '', hide: '1' }; renderAnn(); window.scrollTo(0, 0); };
+  box.appendChild(add);
+  if (!items.length) box.appendChild(mk('div', 'tsm', 'ຍັງບໍ່ມີປະກາດ ກົດ "ປະກາດໃໝ່" ເພື່ອແຈ້ງນັກຮຽນທຸກຄົນ ເຊັ່ນ ວັນສອບ'));
+  items.forEach(function(a){
+    var tp = ANN_T[a.type] || ANN_T.gen;
+    var c = mk('div', 'tcard' + (a.expired ? ' aexp' : ''));
+    var r = mk('div', 'trow'); r.appendChild(mk('span', 'tpill ' + tp[2], tp[0] + ' ' + tp[1]));
+    if (a.expired) r.appendChild(mk('span', 'tpill n', 'ໝົດອາຍຸ'));
+    c.appendChild(r);
+    c.appendChild(mk('div', 'abig', a.title));
+    if (a.text) c.appendChild(mk('div', 'tsm', a.text));
+    c.appendChild(mk('div', 'tsm', '🗓 ' + annWhen(a) + (a.hide ? ' · ເຊື່ອງອັດຕະໂນມັດ' : '')));
+    var acts = mk('div', 'aacts');
+    var ed = mk('button', 'abtn', '✎ ແກ້ໄຂ'); ed.type = 'button';
+    ed.onclick = function(){ ann.form = { id: a.id, type: a.type, title: a.title, text: a.text, date: a.date, time: a.time, hide: a.hide ? '1' : '0' }; renderAnn(); window.scrollTo(0, 0); };
+    var del = mk('button', 'abtn d', '🗑 ລຶບ'); del.type = 'button';
+    del.onclick = function(){
+      if (!window.confirm('ລຶບປະກາດ "' + a.title + '" ?')) return;
+      c.classList.add('gone');
+      ann.data = ann.data.filter(function(x){ return x.id !== a.id; });
+      api({ api: 'annDel', id: a.id }).then(function(r){ if (r.status !== 'ok'){ window.alert('ລຶບບໍ່ສຳເລັດ'); loadAnn(); } })
+        .catch(function(){ window.alert('ເຊື່ອມຕໍ່ບໍ່ໄດ້'); loadAnn(); });
+      setTimeout(function(){ if (curTab === 'Ann') renderAnn(); }, 260);
+    };
+    acts.appendChild(ed); acts.appendChild(del); c.appendChild(acts);
+    box.appendChild(c);
+  });
+}
+function annForm(f){
+  var c = mk('div', 'tcard');
+  c.appendChild(mk('div', 'tbig', f.id ? 'ແກ້ໄຂປະກາດ' : 'ປະກາດໃໝ່'));
+  c.appendChild(mk('div', 'tlbl', 'ປະເພດ'));
+  var tp = mk('div', 'atp');
+  Object.keys(ANN_T).forEach(function(k){
+    var b = mk('button', f.type === k ? 'on' : '', ANN_T[k][0] + ' ' + ANN_T[k][1]); b.type = 'button';
+    b.onclick = function(){ f.type = k; Array.prototype.forEach.call(tp.children, function(x){ x.classList.remove('on'); }); b.classList.add('on'); };
+    tp.appendChild(b);
+  });
+  c.appendChild(tp);
+  c.appendChild(mk('div', 'tlbl', 'ຫົວຂໍ້'));
+  var ti = document.createElement('input'); ti.type = 'text'; ti.maxLength = 80; ti.value = f.title; ti.placeholder = 'ເຊັ່ນ ສອບທ້າຍພາກ Statistics';
+  c.appendChild(ti);
+  c.appendChild(mk('div', 'tlbl', 'ລາຍລະອຽດ (ບໍ່ໃສ່ກໍໄດ້)'));
+  var tx = document.createElement('textarea'); tx.maxLength = 300; tx.value = f.text; tx.rows = 3; tx.placeholder = 'ຫ້ອງ ເວລາ ສິ່ງທີ່ຕ້ອງເອົາມາ...';
+  c.appendChild(tx);
+  c.appendChild(mk('div', 'tlbl', 'ວັນທີ (ຈະສະແດງນັບຖອຍຫຼັງ) ແລະ ເວລາ'));
+  var rw = mk('div', 'arow');
+  var dt = document.createElement('input'); dt.type = 'date'; dt.value = f.date;
+  var tm = document.createElement('input'); tm.type = 'time'; tm.value = f.time;
+  rw.appendChild(dt); rw.appendChild(tm); c.appendChild(rw);
+  var hl = mk('label', 'ahide'); var hk = document.createElement('input'); hk.type = 'checkbox'; hk.checked = f.hide === '1';
+  hl.appendChild(hk); hl.appendChild(document.createTextNode(' ເຊື່ອງປະກາດອັດຕະໂນມັດຫຼັງຜ່ານວັນນັ້ນ'));
+  c.appendChild(hl);
+  var save = mk('button', 'tmain', f.id ? 'ບັນທຶກການແກ້ໄຂ' : 'ສົ່ງປະກາດຫາທຸກຄົນ'); save.type = 'button';
+  save.onclick = function(){
+    if (!ti.value.trim()){ window.alert('ກະລຸນາໃສ່ຫົວຂໍ້'); return; }
+    save.disabled = true; save.textContent = 'ກຳລັງສົ່ງ...';
+    api({ api: f.id ? 'annEdit' : 'annAdd', id: f.id || '', type: f.type, title: ti.value.trim(), text: tx.value.trim(), date: dt.value, time: tm.value, hide: hk.checked ? '1' : '0' }).then(function(r){
+      if (r.status === 'ok'){ ann.form = null; ann.data = null; loadAnn(); return; }
+      save.disabled = false; save.textContent = f.id ? 'ບັນທຶກການແກ້ໄຂ' : 'ສົ່ງປະກາດຫາທຸກຄົນ';
+      window.alert(r.status === 'baddate' ? 'ວັນທີບໍ່ຖືກຕ້ອງ' : r.status === 'notfound' ? 'ບໍ່ພົບປະກາດນີ້ (ອາດຖືກລຶບແລ້ວ)' : 'ບັນທຶກບໍ່ສຳເລັດ ກະລຸນາລອງໃໝ່');
+    }).catch(function(){ save.disabled = false; save.textContent = f.id ? 'ບັນທຶກການແກ້ໄຂ' : 'ສົ່ງປະກາດຫາທຸກຄົນ'; window.alert('ເຊື່ອມຕໍ່ບໍ່ໄດ້'); });
+  };
+  var cn = mk('button', 'tsec2', 'ຍົກເລີກ'); cn.type = 'button'; cn.onclick = function(){ ann.form = null; renderAnn(); };
+  c.appendChild(save); c.appendChild(cn);
+  return c;
+}
+$('avAnn').onclick = function(){ closeMenu(); showTab('Ann'); };
 initCache();
 </script>
 </body>
