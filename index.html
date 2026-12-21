@@ -123,6 +123,7 @@
   .tcard input{width:100%;box-sizing:border-box;padding:13px 14px;border:1.5px solid #dfe6f3;border-radius:14px;font-size:16px;background:#fff}
   .tsec{font-size:13px;font-weight:700;color:#5b6577;margin:16px 4px 8px}
   .tpill{padding:4px 11px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
+  .tpill.y{background:#fff1d6;color:#8a5200}
   .tpill.g{background:#dff3e6;color:#14532d}.tpill.r{background:#fde4e1;color:#9b1c12}.tpill.n{background:#e8ecf4;color:#445}
   .t3{display:flex;gap:8px;margin-top:14px}
   .tst{flex:1;background:#f4f7fc;border-radius:14px;padding:10px 4px;text-align:center}
@@ -146,6 +147,20 @@
   .tcard textarea{width:100%;box-sizing:border-box;padding:13px 14px;border:1.5px solid #dfe6f3;border-radius:14px;font-size:16px;font-family:inherit;resize:vertical}
   .arow{display:flex;gap:8px}.arow input{flex:1;min-width:0}
   .ahide{display:flex;align-items:center;gap:8px;margin:14px 2px 0;font-size:14px}.ahide input{width:20px;height:20px;flex:none;margin:0;padding:0}
+  #rep{position:fixed;inset:0;z-index:40;background:#eef1f7;overflow:auto}
+  #rep .rbar{position:sticky;top:0;display:flex;gap:10px;padding:10px 14px;background:#fff;border-bottom:1px solid #dde3ef}
+  #rep .rbar button{margin:0;flex:1}
+  #rep .rpage{background:#fff;margin:12px auto;max-width:820px;padding:18px 16px;border-radius:12px}
+  #rep h1{font-size:19px;margin:0 0 4px}#rep h2{font-size:15px;margin:18px 0 6px}#rep .rsub{font-size:12px;color:#555;margin:0 0 6px}
+  #rep table{width:100%;border-collapse:collapse;font-size:12.5px}#rep th,#rep td{border:1px solid #ccd3e0;padding:4px 6px;text-align:left}
+  #rep th{background:#f0f3fa}#rep tr.ov td{background:#fde4e1;font-weight:700}#rep .rsum{font-size:12px;color:#555;margin:4px 0 0}
+  @media print{body.printing>*:not(#rep){display:none!important}#rep{position:static;background:#fff;overflow:visible}#rep .rbar{display:none}#rep .rpage{margin:0;max-width:none;padding:0;border-radius:0}#rep h2{break-after:avoid}#rep tr{break-inside:avoid}}
+  .exr{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f3f6fc;border-radius:12px;padding:6px 6px 6px 12px;margin-top:6px;font-size:13.5px}
+  .exr span{flex:1;min-width:0}.exr .exb{width:auto!important;margin:0!important}
+  .exb{border:0;border-radius:10px;background:#e1ecff;color:#173d8a;font-weight:700;font-size:13px;padding:0 12px;min-height:40px;cursor:pointer;flex:none}.exb.u{background:#fde4e1;color:#9b1c12}
+  .rsn{flex-wrap:wrap;align-items:center;margin:4px 0 6px}
+  #snack{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:50;background:#1d2433;color:#fff;border-radius:14px;padding:10px 8px 10px 16px;display:flex;align-items:center;gap:10px;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:92vw}
+  #snack button{width:auto;margin:0;border:0;background:none;color:#8fb4ff;font-weight:800;font-size:14px;min-height:40px;padding:0 12px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -153,9 +168,9 @@
 <div id="setup" class="wrap setup">
   <h1 class="ttl">ລະບົບສະແກນເຂົ້າຮຽນ</h1>
   <div class="card">
-    <label>ID</label>
+    <label>ລະຫັດ</label>
     <input id="code" inputmode="numeric" autocomplete="username" placeholder="ລະຫັດຂອງທ່ານ">
-    <label>ລະຫັດຜ່ານ</label>
+    <label>ລະຫັດຜ່ານພິເສດ</label>
     <input id="pass" type="password" inputmode="numeric" autocomplete="current-password" placeholder="ລະຫັດຜ່ານສ່ວນຕົວ">
     <button id="start">ເລີ່ມສະແກນ</button>
     <button id="forget" class="link" type="button">ລ້າງຂໍ້ມູນທີ່ຈື່ໄວ້</button>
@@ -796,43 +811,39 @@ function setCancel(per, r, on){
     abs.days = {}; loadAbs(true);
   }).catch(function(){ window.alert('ເຊື່ອມຕໍ່ບໍ່ໄດ້ ກະລຸນາລອງໃໝ່'); abs.days = {}; loadAbs(true); });
 }
-// ເພີ່ມການມາຮຽນດ້ວຍມື (ສະແກນບໍ່ໄດ້)
-var REASONS = ['ມືຖືເສຍ', 'ກ້ອງບໍ່ຕິດ', 'ລືມສະແກນ', 'ອື່ນໆ'];
-function openManual(stu, per, r){
-  var old = $('mdl'); if (old) old.remove();
-  var pick = REASONS[0];
-  var ov = mk('div', ''); ov.id = 'mdl';
-  var box = mk('div', 'mbox');
-  box.appendChild(mk('div', 'mt', 'ເພີ່ມການມາຮຽນດ້ວຍມື'));
-  box.appendChild(mk('div', 'sm2', stu[1] + ' (' + stu[0] + ')'));
-  box.appendChild(mk('div', 'sm2', per.subject + ' ' + per.label + ' · ' + fmtD(r.date)));
-  var chips = mk('div', 'chips'); chips.style.flexWrap = 'wrap';
-  var btns = [];
-  REASONS.forEach(function(t){
-    var c = mk('button', 'chip' + (t === pick ? ' on' : ''), t); c.type = 'button';
-    c.onclick = function(){ pick = t; btns.forEach(function(x){ x.classList.toggle('on', x.textContent === t); }); };
-    btns.push(c); chips.appendChild(c);
-  });
-  box.appendChild(chips);
-  var ok = mk('button', '', 'ບັນທຶກ: ' + stu[1] + ' ມາຮຽນ'); ok.type = 'button';
-  var no = mk('button', 'sec', 'ຍົກເລີກ'); no.type = 'button';
-  no.onclick = function(){ ov.remove(); };
-  ok.onclick = function(){
-    ok.disabled = true; ok.textContent = 'ກຳລັງບັນທຶກ...';
-    api({ api: 'manualAdd', date: r.date, label: per.label, pcode: stu[0], reason: pick }).then(function(x){
-      ov.remove();
-      if (x.status === 'badtoken'){ stopCamera('ໝົດເວລາເຂົ້າລະບົບ ກະລຸນາເຂົ້າໃໝ່'); return; }
-      if (x.status === 'ok' || x.status === 'dup'){
-        per.absent = per.absent.filter(function(s){ return s[0] !== stu[0]; });
-        if (x.status === 'ok') per.here++;
-        renderAbs(r);
-      } else window.alert(x.status === 'canceled' ? 'ຄາບນີ້ງົດສອນ' : 'ບັນທຶກບໍ່ສຳເລັດ ກະລຸນາລອງໃໝ່');
-      abs.days = {}; loadAbs(true);
-    }).catch(function(){ ov.remove(); window.alert('ເຊື່ອມຕໍ່ບໍ່ໄດ້ ກະລຸນາລອງໃໝ່'); });
+// ເພີ່ມການມາຮຽນດ້ວຍມື (ສະແກນບໍ່ໄດ້) — ກົດຄັ້ງດຽວ ປ່ຽນໜ້າຈໍທັນທີ ບໍ່ໂຫຼດໃໝ່ ບັນທຶກເບື້ອງຫຼັງ
+var REASONS = ['ລືມສະແກນ', 'ມືຖືເສຍ', 'ກ້ອງບໍ່ຕິດ', 'ອື່ນໆ'];
+var manReason = REASONS[0], snackT = 0;
+function snack(msg, undo){
+  var o = $('snack'); if (o) o.remove();
+  o = mk('div', ''); o.id = 'snack'; o.setAttribute('role', 'status');
+  o.appendChild(mk('span', '', msg));
+  if (undo){ var u = mk('button', '', 'ຍົກເລີກ'); u.type = 'button'; u.onclick = function(){ o.remove(); undo(); }; o.appendChild(u); }
+  document.body.appendChild(o);
+  clearTimeout(snackT); snackT = setTimeout(function(){ if (o.parentNode) o.remove(); }, 5000);
+}
+function absPersist(r){ if (r.date === r.today) cset('absT', r); mem.at = 0; save('c_mem', ''); }
+function quickManual(stu, per, r){
+  if (r.date !== r.today && !window.confirm('ເພີ່ມ "' + stu[1] + ' ມາຮຽນ" ຍ້ອນຫຼັງວັນ ' + fmtD(r.date) + ' ?')) return;
+  var reason = manReason;
+  per.absent = per.absent.filter(function(x){ return x[0] !== stu[0]; });
+  per.here++; renderAbs(r); absPersist(r);
+  var revert = function(){
+    if (!per.absent.some(function(x){ return x[0] === stu[0]; })) per.absent.push(stu);
+    per.absent.sort(function(p, q){ return p[0] < q[0] ? -1 : 1; });
+    per.here = Math.max(0, per.here - 1); renderAbs(r); absPersist(r);
   };
-  box.appendChild(ok); box.appendChild(no);
-  ov.appendChild(box); ov.onclick = function(e){ if (e.target === ov) ov.remove(); };
-  document.body.appendChild(ov);
+  var canUndo = r.date === r.today;
+  snack('✓ ' + stu[1] + ' ມາຮຽນ', canUndo ? function(){
+    revert();
+    api({ api: 'undo', pcode: stu[0] }).then(function(x){ if (x.status !== 'ok'){ window.alert('ຍົກເລີກບໍ່ສຳເລັດ ກວດຢູ່ແທັບ ສະຫຼຸບຄົນຂາດ'); abs.days = {}; loadAbs(true); } })
+      .catch(function(){ window.alert('ເຊື່ອມຕໍ່ບໍ່ໄດ້'); abs.days = {}; loadAbs(true); });
+  } : null);
+  api({ api: 'manualAdd', date: r.date, label: per.label, pcode: stu[0], reason: reason }).then(function(x){
+    if (x.status === 'badtoken'){ stopCamera('ໝົດເວລາເຂົ້າລະບົບ ກະລຸນາເຂົ້າໃໝ່'); return; }
+    if (x.status === 'ok' || x.status === 'dup'){ if (x.status === 'dup') { per.here = Math.max(0, per.here - 1); renderAbs(r); } return; }
+    revert(); window.alert(x.status === 'canceled' ? 'ຄາບນີ້ງົດສອນ' : 'ບັນທຶກ ' + stu[1] + ' ບໍ່ສຳເລັດ ກະລຸນາລອງໃໝ່');
+  }).catch(function(){ revert(); window.alert('ເຊື່ອມຕໍ່ບໍ່ໄດ້ — ' + stu[1] + ' ຍັງບໍ່ໄດ້ບັນທຶກ'); });
 }
 function renderAbs(r){
   $('dLab').textContent = fmtD(r.date);
@@ -876,12 +887,21 @@ function renderAbs(r){
     var d = mk('div', '', x[0]); var b = mk('b', '', x[1]); b.style.color = x[2]; d.insertBefore(b, d.firstChild); tri.appendChild(d);
   });
   box.appendChild(tri);
+  if (per.absent.length){
+    var rc = mk('div', 'chips rsn'); rc.appendChild(mk('span', 'sm2', 'ເຫດຜົນ:'));
+    REASONS.forEach(function(t){
+      var c = mk('button', 'chip' + (t === manReason ? ' on' : ''), t); c.type = 'button';
+      c.onclick = function(){ manReason = t; Array.prototype.forEach.call(rc.querySelectorAll('.chip'), function(x){ x.classList.toggle('on', x.textContent === t); }); };
+      rc.appendChild(c);
+    });
+    box.appendChild(rc);
+  }
   per.absent.forEach(function(s){
     var row = mk('div', 'ab');
     row.appendChild(mk('span', 'c', s[0])); row.appendChild(mk('span', 'nm', s[1]));
     row.appendChild(mk('span', 'tag ' + (live ? 't-wait' : 't-ab'), live ? 'ຍັງບໍ່ສະແກນ' : 'ຂາດ'));
     var add = mk('button', 'addb', '+ ມາ'); add.type = 'button'; add.title = 'ເພີ່ມການມາຮຽນດ້ວຍມື';
-    add.onclick = function(){ openManual(s, per, r); };
+    add.onclick = function(){ quickManual(s, per, r); };
     row.appendChild(add);
     box.appendChild(row);
   });
@@ -929,11 +949,12 @@ function renderMem(){
   $('memCount').textContent = list.length + ' ຄົນ';
   if (!list.length){ box.appendChild(mk('div', 'card', 'ບໍ່ພົບຜູ້ໃດ')); return; }
   list.forEach(function(m){
-    var cls = m.absentPct > r.maxAbsentPct ? 't-ab' : (m.absentPct > r.maxAbsentPct * 0.7 ? 't-late' : 't-mok');
-    var txt = m.absentPct > r.maxAbsentPct ? 'ເກີນເກນ' : (m.absentPct > r.maxAbsentPct * 0.7 ? 'ໃກ້ເກນ' : 'ປົກກະຕິ');
+    var over = m.absentPct > r.maxAbsentPct, near = !over && m.minMiss !== null && m.minMiss !== undefined && m.minMiss <= 1;
+    var cls = over ? 't-ab' : (near ? 't-late' : 't-mok');
+    var txt = over ? 'ເກີນເກນ' : (near ? (m.minMiss <= 0 ? 'ຫ້າມຂາດ' : 'ເຫຼືອ ' + m.minMiss) : 'ປົກກະຕິ');
     var row = mk('div', 'mrow'); row.style.cursor = 'pointer';
     row.appendChild(mk('span', 'c', m.code)); row.appendChild(mk('span', 'nm', m.name));
-    var info = mk('span', 'sm2', 'ຂາດ ' + m.absent + (m.late ? ' · ຊ້າ ' + m.late : ''));
+    var info = mk('span', 'sm2', 'ຂາດ ' + m.absent + (m.late ? ' · ຊ້າ ' + m.late : '') + (near ? ' · ' + m.minSubj : ''));
     row.appendChild(info); row.appendChild(mk('span', 'tag ' + cls, txt));
     row.onclick = function(){ openMember(m); };
     box.appendChild(row);
@@ -967,7 +988,38 @@ function openMember(m){
       body.appendChild(row);
     });
     var dl = function(a){ return a.slice(8) + '/' + a.slice(5, 7); };
-    if (r.absentDates.length) body.appendChild(mk('div', 'sm2', 'ວັນທີຂາດ: ' + r.absentDates.map(function(x){ return dl(x.date) + ' ' + x.subject; }).join(' · ')));
+    if (r.absentDates.length){
+      body.appendChild(mk('div', 'sm2', 'ວັນທີຂາດ (ກົດ "ປ່ຽນເປັນລາ" ຖ້າມີເຫດຜົນ ເຊັ່ນ ໃບຢັ້ງຢືນແພດ):'));
+      r.absentDates.forEach(function(x){
+        var er = mk('div', 'exr'); er.appendChild(mk('span', '', dl(x.date) + ' · ' + x.subject));
+        var eb = mk('button', 'exb', 'ປ່ຽນເປັນລາ'); eb.type = 'button';
+        eb.onclick = function(){
+          var why = window.prompt('ເຫດຜົນ (ເຊັ່ນ ປ່ວຍ ມີໃບແພດ)', 'ປ່ວຍ');
+          if (why === null) return;
+          eb.disabled = true; eb.textContent = '...';
+          api({ api: 'excuse', pcode: m.code, date: x.date, label: x.label, reason: why }).then(function(rr){
+            if (rr.status === 'ok'){ termChanged(); closeMdl(); loadMem(); openMember(m); return; }
+            eb.disabled = false; eb.textContent = 'ປ່ຽນເປັນລາ'; window.alert('ບັນທຶກບໍ່ສຳເລັດ');
+          }).catch(function(){ eb.disabled = false; eb.textContent = 'ປ່ຽນເປັນລາ'; window.alert('ເຊື່ອມຕໍ່ບໍ່ໄດ້'); });
+        };
+        er.appendChild(eb); body.appendChild(er);
+      });
+    }
+    if (r.excused && r.excused.length){
+      body.appendChild(mk('div', 'sm2', 'ຄາບທີ່ປ່ຽນເປັນລາແລ້ວ:'));
+      r.excused.forEach(function(x){
+        var er = mk('div', 'exr'); er.appendChild(mk('span', '', dl(x.date) + ' · ' + x.label + (x.reason ? ' · ' + x.reason : '')));
+        var eb = mk('button', 'exb u', 'ຍົກເລີກ'); eb.type = 'button';
+        eb.onclick = function(){
+          eb.disabled = true;
+          api({ api: 'excuseVoid', pcode: m.code, date: x.date, label: x.label }).then(function(rr){
+            if (rr.status === 'ok'){ termChanged(); closeMdl(); loadMem(); openMember(m); return; }
+            eb.disabled = false; window.alert('ບໍ່ສຳເລັດ');
+          }).catch(function(){ eb.disabled = false; window.alert('ເຊື່ອມຕໍ່ບໍ່ໄດ້'); });
+        };
+        er.appendChild(eb); body.appendChild(er);
+      });
+    }
     var cp = mk('button', 'cp', 'ກ໊ອບສະຫຼຸບຄົນນີ້ ສົ່ງອາຈານ'); cp.type = 'button';
     cp.onclick = function(){
       var t = r.name + ' (' + r.code + ')\nຂາດ ' + st.absent + ' / ມາ ' + (st.present - st.late) + ' / ມາຊ້າ ' + st.late + ' / ລາ ' + st.leave + '\n';
@@ -1264,7 +1316,8 @@ function renderTerm(){
     f.appendChild(go); box.appendChild(f);
   } else {
     var live = d.live || [], held = 0, tch = 0, over = 0;
-    live.forEach(function(x){ held += x.held; tch += x.teacher; over += x.over; });
+    var nearN = 0;
+    live.forEach(function(x){ held += x.held; tch += x.teacher; over += x.over; nearN += (x.near || 0); });
     var top = mk('div', 'tcard');
     var tr = mk('div', 'trow'); tr.appendChild(mk('div', 'tbig', d.open.name)); tr.appendChild(pill('ກຳລັງດຳເນີນ', 'g'));
     top.appendChild(tr);
@@ -1273,7 +1326,9 @@ function renderTerm(){
     [[held, 'ຄາບທີ່ສອນ', ''], [tch, 'ອາຈານບໍ່ຂຶ້ນສອນ', 'pu'], [over, 'ຄົນເກີນເກນ', over ? 'rd' : '']].forEach(function(x){
       var c = mk('div', 'tst ' + x[2]); c.appendChild(mk('b', '', String(x[0]))); c.appendChild(mk('span', '', x[1])); st3.appendChild(c);
     });
-    top.appendChild(st3); box.appendChild(top);
+    top.appendChild(st3);
+    if (nearN) top.appendChild(mk('div', 'tsm', '⚠ ມີ ' + nearN + ' ລາຍການທີ່ເຫຼືອຂາດໄດ້ອີກບໍ່ເກີນ 1 ຄັ້ງ'));
+    box.appendChild(top);
     box.appendChild(mk('div', 'tsec', 'ແຍກຕາມວິຊາ'));
     var lst = mk('div', 'tcard tl');
     if (!live.length) lst.appendChild(mk('div', 'tsm', 'ຍັງບໍ່ມີຄາບທີ່ສອນໃນເທີມນີ້'));
@@ -1282,7 +1337,7 @@ function renderTerm(){
       var l = mk('div', 'tgr'); l.appendChild(mk('b', '', x.name));
       l.appendChild(mk('small', '', 'ຂຶ້ນສອນ ' + x.held + ' ຄັ້ງ' + (x.teacher ? ' · ອາຈານບໍ່ຂຶ້ນສອນ ' + x.teacher : '')));
       r.appendChild(l);
-      r.appendChild(x.over ? pill('⚠ ' + x.over + ' ຄົນ', 'r') : pill('ປອດໄພ', 'g'));
+      r.appendChild(x.over ? pill('⚠ ' + x.over + ' ຄົນ', 'r') : x.near ? pill('ໃກ້ເກນ ' + x.near + ' ຄົນ', 'y') : pill('ປອດໄພ', 'g'));
       lst.appendChild(r);
     });
     box.appendChild(lst);
@@ -1295,6 +1350,8 @@ function renderTerm(){
       }).catch(function(){ tb.disabled = false; tb.textContent = '📄 ອັບເດດແຖບສະຫຼຸບໃນ Google Sheet'; window.alert('ເຊື່ອມຕໍ່ບໍ່ໄດ້'); });
     };
     box.appendChild(tb);
+    var rb = mk('button', 'tsec2', '🖨 ລາຍງານສະຫຼຸບ ພິມ / ບັນທຶກ PDF'); rb.type = 'button'; rb.onclick = function(){ openReport(d.open.id, rb); };
+    box.appendChild(rb);
     var cl = mk('button', 'tclose', '🔒 ປິດເທີມ'); cl.type = 'button';
     cl.onclick = function(){
       if (!window.confirm('ປິດ ' + d.open.name + ' ?\nລະບົບຈະສ້າງແຖບສະຫຼຸບແຍກຕາມວິຊາໃນ Google Sheet ແລ້ວປິດເທີມ (ນັບຄາບໃໝ່ຕໍ່ເມື່ອເປີດເທີມໃໝ່)')) return;
@@ -1311,11 +1368,47 @@ function renderTerm(){
     var p = mk('div', 'tcard tl');
     d.closed.forEach(function(t){
       var r = mk('div', 'trw'); var l = mk('div', 'tgr'); l.appendChild(mk('b', '', t.name)); l.appendChild(mk('small', '', t.from + ' – ' + t.to));
-      r.appendChild(l); r.appendChild(pill('ປິດແລ້ວ', 'n')); p.appendChild(r);
+      r.appendChild(l); var rp = mk('button', 'abtn', '🖨'); rp.type = 'button'; rp.style.flex = 'none'; rp.style.width = '48px'; rp.setAttribute('aria-label', 'ລາຍງານ'); rp.onclick = function(){ openReport(t.id, rp); };
+      r.appendChild(rp); r.appendChild(pill('ປິດແລ້ວ', 'n')); p.appendChild(r);
     });
     box.appendChild(p);
   }
   box.appendChild(rules());
+}
+
+// ---------- ລາຍງານສະຫຼຸບເທີມ (ພິມ / ບັນທຶກ PDF) ----------
+function openReport(id, btn){
+  var old = btn.textContent; btn.disabled = true; btn.textContent = 'ກຳລັງສ້າງ...';
+  api({ api: 'termReport', id: id }).then(function(r){
+    btn.disabled = false; btn.textContent = old;
+    if (r.status !== 'ok'){ window.alert('ສ້າງລາຍງານບໍ່ສຳເລັດ'); return; }
+    showReport(r);
+  }).catch(function(){ btn.disabled = false; btn.textContent = old; window.alert('ເຊື່ອມຕໍ່ບໍ່ໄດ້'); });
+}
+function showReport(r){
+  var o = $('rep'); if (o) o.remove();
+  o = mk('div', ''); o.id = 'rep';
+  var bar = mk('div', 'rbar');
+  var pr = mk('button', 'tmain', '🖨 ພິມ / ບັນທຶກ PDF'); pr.type = 'button'; pr.onclick = function(){ window.print(); };
+  var cx = mk('button', 'tsec2', 'ປິດ'); cx.type = 'button'; cx.onclick = function(){ o.remove(); document.body.classList.remove('printing'); };
+  bar.appendChild(pr); bar.appendChild(cx); o.appendChild(bar);
+  var pg = mk('div', 'rpage');
+  pg.appendChild(mk('h1', '', 'ລາຍງານສະຫຼຸບການຂາດຮຽນ · ' + r.term.name));
+  pg.appendChild(mk('p', 'rsub', r.term.from + ' – ' + (r.term.to || r.today + ' (ຍັງບໍ່ປິດເທີມ)') + ' · ເກນຂາດສູງສຸດ ' + r.max + '% · ສາຍນັບເຄິ່ງຂາດ · ລາບໍ່ນັບຂາດ'));
+  r.subjects.forEach(function(sj){
+    pg.appendChild(mk('h2', '', sj.name + ' — ຂຶ້ນສອນ ' + sj.held + ' ຄັ້ງ' + (sj.teacher ? ' · ອາຈານບໍ່ຂຶ້ນສອນ ' + sj.teacher + ' ຄັ້ງ' : '')));
+    var tb = document.createElement('table');
+    var hd = tb.insertRow(); ['ລະຫັດ', 'ຊື່', 'ມາ', 'ສາຍ', 'ລາ', 'ຂາດ', '% ຂາດ', ''].forEach(function(t){ var c = document.createElement('th'); c.textContent = t; hd.appendChild(c); });
+    var over = 0;
+    sj.rows.forEach(function(x){
+      var tr = tb.insertRow(); if (x.over){ tr.className = 'ov'; over++; }
+      [x.code, x.name, x.present, x.late, x.leave, x.absent, x.pct + '%', x.over ? 'ເກີນເກນ' : ''].forEach(function(v){ tr.insertCell().textContent = v; });
+    });
+    pg.appendChild(tb);
+    pg.appendChild(mk('p', 'rsum', 'ເກີນເກນ ' + over + ' ຄົນ ຈາກ ' + sj.rows.length + ' ຄົນ'));
+  });
+  o.appendChild(pg); document.body.appendChild(o); document.body.classList.add('printing');
+  o.scrollTop = 0;
 }
 $('sgTerm').onclick = function(){ showTab('Term'); };
 
