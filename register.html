@@ -60,9 +60,9 @@
 
     <div class="card">
       <h2>3. ຕາຕະລາງຮຽນ</h2>
-      <p class="hint">ໃສ່ແຕ່ລະຄາບ ໃນອາທິດ</p>
+      <p class="hint">ໃສ່ແຕ່ລະຊົ່ວໂມງຮຽນ ໃນອາທິດ</p>
       <div id="ttbox"></div>
-      <button type="button" class="lt" id="addtt">＋ ເພີ່ມຄາບ</button>
+      <button type="button" class="lt" id="addtt">＋ ເພີ່ມຊົ່ວໂມງຮຽນ</button>
     </div>
 
     <button class="pri" id="go" type="button">ສ້າງຫ້ອງ</button>
@@ -145,7 +145,7 @@ Array.prototype.forEach.call(document.querySelectorAll('[data-copy]'), function(
 });
 
 var MSG = { badinvite: 'ລະຫັດເຊີນບໍ່ຖືກ', locked: 'ລອງຜິດຫຼາຍເກີນໄປ ລໍຖ້າ 10 ນາທີ', noname: 'ກະລຸນາໃສ່ຊື່ຫ້ອງ', nostudents: 'ບໍ່ພົບລາຍຊື່ນັກຮຽນ', toomany: 'ນັກຮຽນຫຼາຍເກີນ 200 ຄົນ',
-  noleader: 'ລະຫັດຫົວໜ້າຫ້ອງຕ້ອງຢູ່ໃນລາຍຊື່ນັກຮຽນ', nott: 'ກະລຸນາໃສ່ຕາຕະລາງຢ່າງໜ້ອຍ 1 ຄາບ (ມື້, ເວລາເລີ່ມ-ຈົບ, ວິຊາ)', busy: 'ລະບົບບໍ່ຫວ່າງ ລອງໃໝ່', limit: 'ມື້ນີ້ສ້າງຫ້ອງຄົບໂຄຕ້າແລ້ວ ລອງໃໝ່ມື້ອື່ນ', error: 'ມີບາງຢ່າງຜິດພາດ ລອງໃໝ່' };
+  noleader: 'ລະຫັດຫົວໜ້າຫ້ອງຕ້ອງຢູ່ໃນລາຍຊື່ນັກຮຽນ', nott: 'ກະລຸນາໃສ່ຕາຕະລາງຢ່າງໜ້ອຍ 1 ຊົ່ວໂມງຮຽນ (ມື້, ເວລາເລີ່ມ-ຈົບ, ວິຊາ)', busy: 'ລະບົບບໍ່ຫວ່າງ ລອງໃໝ່', limit: 'ມື້ນີ້ສ້າງຫ້ອງຄົບໂຄຕ້າແລ້ວ ລອງໃໝ່ມື້ອື່ນ', error: 'ມີບາງຢ່າງຜິດພາດ ລອງໃໝ່' };
 $('go').onclick = function(){
   var err = $('err'); err.textContent = '';
   if (CENTRAL_URL.indexOf('/exec') < 0){ err.textContent = 'ຍັງບໍ່ໄດ້ຕັ້ງລິ້ງລະບົບສູນກາງ (CENTRAL_URL)'; return; }
