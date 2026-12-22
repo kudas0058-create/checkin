@@ -579,7 +579,7 @@ function finish(row, code, r){
     }
   } else if (r.status === 'dup'){
     row.el.className = 'row dup'; row.a.textContent = 'ສະແກນແລ້ວ ' + r.name;
-    banner('dup', 'ສະແກນແລ້ວ', r.name, 'ຄາບນີ້ເຊັກຊື່ໄປແລ້ວ');
+    banner('dup', 'ສະແກນແລ້ວ', r.name, 'ຊົ່ວໂມງຮຽນນີ້ເຊັກຊື່ໄປແລ້ວ');
     beep(440, 200); vib([60, 60, 60]);
   } else if (r.status === 'unknown'){
     row.el.className = 'row bad'; row.a.textContent = 'ບໍ່ພົບລະຫັດ ' + code;
@@ -587,14 +587,14 @@ function finish(row, code, r){
     beep(220, 300); vib(300);
   } else if (r.status === 'noclass'){
     delete seen[code];
-    row.el.className = 'row gray'; row.a.textContent = 'ບໍ່ມີຄາບຮຽນ';
-    $('period').innerHTML = '<b>ຕອນນີ້ບໍ່ມີຄາບຮຽນ</b>';
-    banner('gray', 'ບໍ່ມີຄາບຮຽນ', '', 'ຕອນນີ້ບໍ່ແມ່ນເວລາຮຽນຕາມຕາຕະລາງ');
+    row.el.className = 'row gray'; row.a.textContent = 'ບໍ່ມີຊົ່ວໂມງຮຽນຮຽນ';
+    $('period').innerHTML = '<b>ຕອນນີ້ບໍ່ມີຊົ່ວໂມງຮຽນຮຽນ</b>';
+    banner('gray', 'ບໍ່ມີຊົ່ວໂມງຮຽນຮຽນ', '', 'ຕອນນີ້ບໍ່ແມ່ນເວລາຮຽນຕາມຕາຕະລາງ');
     beep(300, 200);
   } else if (r.status === 'canceled'){
     delete seen[code];
     row.el.className = 'row gray'; row.a.textContent = 'ອາຈານບໍ່ມາສອນ (ງົດສອນ) — ບໍ່ບັນທຶກ';
-    banner('cancel', 'ງົດສອນ', '', 'ຄາບນີ້ຖືກຕິກວ່າອາຈານບໍ່ມາສອນ ບໍ່ບັນທຶກການສະແກນ');
+    banner('cancel', 'ງົດສອນ', '', 'ຊົ່ວໂມງຮຽນນີ້ຖືກຕິກວ່າອາຈານບໍ່ມາສອນ ບໍ່ບັນທຶກການສະແກນ');
     beep(300, 200); vib(200);
   } else if (r.status === 'badtoken'){
     stopCamera('ໝົດເວລາເຂົ້າລະບົບ ກະລຸນາເຂົ້າໃໝ່');
@@ -683,7 +683,7 @@ function renderLeave(){
   list.forEach(function(it){
     var card = mk('div', 'lv');
     card.appendChild(mk('div', 'n', it.name + ' (' + it.code + ')'));
-    card.appendChild(mk('div', 's', it.type + ' · ' + fmtD(it.from) + (it.to !== it.from ? ' – ' + fmtD(it.to) : '') + ' · ກະທົບ ' + it.classes + ' ຄາບ'));
+    card.appendChild(mk('div', 's', it.type + ' · ' + fmtD(it.from) + (it.to !== it.from ? ' – ' + fmtD(it.to) : '') + ' · ກະທົບ ' + it.classes + ' ຊົ່ວໂມງຮຽນ'));
     card.appendChild(mk('div', 's', 'ເຫດຜົນ: ' + it.reason));
     card.appendChild(mk('div', 't', 'ສົ່ງເມື່ອ ' + it.at));
     var row = mk('div', 'acts');
@@ -755,7 +755,7 @@ Array.prototype.forEach.call(document.querySelectorAll('#nav .nb'), function(b){
   b.onclick = function(){ var t = b.getAttribute('data-t'); showTab(t === 'Room' ? lastRoom : t); };
 });
 
-// ---- ສະຫຼຸບຄົນຂາດລາຍຄາບ (ໄວ: ໂຫຼດທັງມື້ເທື່ອດຽວ + ເກັບແຄຊ + ສະຫຼັບຄາບທັນທີ) ----
+// ---- ສະຫຼຸບຄົນຂາດລາຍຊົ່ວໂມງຮຽນ (ໄວ: ໂຫຼດທັງມື້ເທື່ອດຽວ + ເກັບແຄຊ + ສະຫຼັບຊົ່ວໂມງຮຽນທັນທີ) ----
 var abs = { date: '', idx: -1, days: {}, shown: '', timer: null };
 function shiftDate(ymd, n){
   var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd);
@@ -807,8 +807,8 @@ function fallbackCopy(t){
 }
 function setCancel(per, r, on){
   var msg = on
-    ? 'ຢືນຢັນ: ຄາບ ' + per.subject + ' ' + per.label + ' — ອາຈານບໍ່ມາສອນ?\n\nຄາບນີ້ຈະບໍ່ນັບ: ບໍ່ມີໃຜຂາດ ແລະ ການສະແກນທີ່ມີແລ້ວຈະບໍ່ນັບ'
-    : 'ຍົກເລີກ "ອາຈານບໍ່ມາສອນ" ຂອງຄາບນີ້? (ກັບໄປນັບຕາມປົກກະຕິ)';
+    ? 'ຢືນຢັນ: ຊົ່ວໂມງຮຽນ ' + per.subject + ' ' + per.label + ' — ອາຈານບໍ່ມາສອນ?\n\nຊົ່ວໂມງຮຽນນີ້ຈະບໍ່ນັບ: ບໍ່ມີໃຜຂາດ ແລະ ການສະແກນທີ່ມີແລ້ວຈະບໍ່ນັບ'
+    : 'ຍົກເລີກ "ອາຈານບໍ່ມາສອນ" ຂອງຊົ່ວໂມງຮຽນນີ້? (ກັບໄປນັບຕາມປົກກະຕິ)';
   if (!window.confirm(msg)) return;
   per.canceled = on; renderAbs(r);                            // ປ່ຽນໜ້າຈໍທັນທີ ແລ້ວຄ່ອຍບັນທຶກ
   api({ api: 'cancel', date: r.date, label: per.label, on: on ? '1' : '0' }).then(function(x){
@@ -848,34 +848,34 @@ function quickManual(stu, per, r){
   api({ api: 'manualAdd', date: r.date, label: per.label, pcode: stu[0], reason: reason }).then(function(x){
     if (x.status === 'badtoken'){ stopCamera('ໝົດເວລາເຂົ້າລະບົບ ກະລຸນາເຂົ້າໃໝ່'); return; }
     if (x.status === 'ok' || x.status === 'dup'){ if (x.status === 'dup') { per.here = Math.max(0, per.here - 1); renderAbs(r); } return; }
-    revert(); window.alert(x.status === 'canceled' ? 'ຄາບນີ້ງົດສອນ' : 'ບັນທຶກ ' + stu[1] + ' ບໍ່ສຳເລັດ ກະລຸນາລອງໃໝ່');
+    revert(); window.alert(x.status === 'canceled' ? 'ຊົ່ວໂມງຮຽນນີ້ງົດສອນ' : 'ບັນທຶກ ' + stu[1] + ' ບໍ່ສຳເລັດ ກະລຸນາລອງໃໝ່');
   }).catch(function(){ revert(); window.alert('ເຊື່ອມຕໍ່ບໍ່ໄດ້ — ' + stu[1] + ' ຍັງບໍ່ໄດ້ບັນທຶກ'); });
 }
 function renderAbs(r){
   $('dLab').textContent = fmtD(r.date);
   $('dNext').disabled = r.date >= r.today;
   var box = $('absBody'); box.innerHTML = '';
-  if (!r.periods.length){ box.appendChild(mk('div', 'card', 'ມື້ນີ້ບໍ່ມີຄາບຮຽນ')); return; }
+  if (!r.periods.length){ box.appendChild(mk('div', 'card', 'ມື້ນີ້ບໍ່ມີຊົ່ວໂມງຮຽນຮຽນ')); return; }
   var per = r.periods[abs.idx];
   var chips = mk('div', 'chips');
   r.periods.forEach(function(p, i){
     var c = mk('button', 'chip' + (i === abs.idx ? ' on' : ''), p.label.slice(0, 5) + ' ' + p.subject);
     c.type = 'button';
-    c.onclick = function(){ abs.idx = i; renderAbs(r); };       // ສະຫຼັບຄາບທັນທີ ບໍ່ຕ້ອງລໍຖ້າເຊີບເວີ
+    c.onclick = function(){ abs.idx = i; renderAbs(r); };       // ສະຫຼັບຊົ່ວໂມງຮຽນທັນທີ ບໍ່ຕ້ອງລໍຖ້າເຊີບເວີ
     chips.appendChild(c);
   });
   box.appendChild(chips);
-  var tc = mk('button', 'tick' + (per.canceled ? ' on' : ''), (per.canceled ? '☑' : '☐') + '  ອາຈານບໍ່ມາສອນຄາບນີ້');
+  var tc = mk('button', 'tick' + (per.canceled ? ' on' : ''), (per.canceled ? '☑' : '☐') + '  ອາຈານບໍ່ມາສອນຊົ່ວໂມງຮຽນນີ້');
   tc.type = 'button';
   tc.onclick = function(){ setCancel(per, r, !per.canceled); };
   box.appendChild(tc);
   if (per.canceled){
-    box.appendChild(mk('div', 'info', 'ຄາບນີ້ງົດສອນ — ບໍ່ນັບເປັນຄາບຮຽນ ບໍ່ມີໃຜຂາດ ແລະ ຈະບໍ່ບັນທຶກການສະແກນ'));
+    box.appendChild(mk('div', 'info', 'ຊົ່ວໂມງຮຽນນີ້ງົດສອນ — ບໍ່ນັບເປັນຊົ່ວໂມງຮຽນຮຽນ ບໍ່ມີໃຜຂາດ ແລະ ຈະບໍ່ບັນທຶກການສະແກນ'));
     return;
   }
   var nowEst = r.nowMin + Math.floor((Date.now() - (r._at || Date.now())) / 60000);
   var live = r.date === r.today && nowEst >= per.openMin && nowEst <= per.closeMin;
-  if (!per.started) box.appendChild(mk('div', 'info', 'ຄາບນີ້ຍັງບໍ່ເລີ່ມ — ລາຍຊື່ນີ້ຍັງບໍ່ແມ່ນຄົນຂາດຈິງ'));
+  if (!per.started) box.appendChild(mk('div', 'info', 'ຊົ່ວໂມງຮຽນນີ້ຍັງບໍ່ເລີ່ມ — ລາຍຊື່ນີ້ຍັງບໍ່ແມ່ນຄົນຂາດຈິງ'));
   if (live){
     var done = per.here + per.late.length, tot = r.total, pc = tot ? Math.round(done * 100 / tot) : 0;
     var left = per.closeMin - nowEst;
@@ -920,7 +920,7 @@ function renderAbs(r){
   };
   addRows(per.late, '', 't-late', 'ມາຊ້າ');
   addRows(per.leave, ' lvr', 't-lv', 'ລາ (ອະນຸມັດ)');
-  if (!per.absent.length && !per.leave.length && !per.late.length) box.appendChild(mk('div', 'card', 'ບໍ່ມີຄົນຂາດໃນຄາບນີ້ 🎉'));
+  if (!per.absent.length && !per.leave.length && !per.late.length) box.appendChild(mk('div', 'card', 'ບໍ່ມີຄົນຂາດໃນຊົ່ວໂມງຮຽນນີ້ 🎉'));
   var btn = mk('button', 'cp', live ? 'ກ໊ອບລາຍຊື່ຄົນທີ່ຍັງບໍ່ສະແກນ ໄປໂພສໃນກຸ່ມ' : 'ກ໊ອບລາຍຊື່ຄົນຂາດ ໄປສົ່ງໃຫ້ອາຈານ');
   btn.type = 'button';
   btn.onclick = function(){
@@ -1012,7 +1012,7 @@ function openMember(m){
       });
     }
     if (r.excused && r.excused.length){
-      body.appendChild(mk('div', 'sm2', 'ຄາບທີ່ປ່ຽນເປັນລາແລ້ວ:'));
+      body.appendChild(mk('div', 'sm2', 'ຊົ່ວໂມງຮຽນທີ່ປ່ຽນເປັນລາແລ້ວ:'));
       r.excused.forEach(function(x){
         var er = mk('div', 'exr'); er.appendChild(mk('span', '', dl(x.date) + ' · ' + x.label + (x.reason ? ' · ' + x.reason : '')));
         var eb = mk('button', 'exb u', 'ຍົກເລີກ'); eb.type = 'button';
@@ -1299,7 +1299,7 @@ function renderTerm(){
   if (!d.open){
     var hd = mk('div', 'tcard');
     hd.appendChild(mk('div', 'tbig', 'ຍັງບໍ່ໄດ້ເປີດເທີມ'));
-    hd.appendChild(mk('div', 'tsm', 'ຕອນນີ້ລະບົບນັບທຸກຄາບທີ່ມີ ເປີດເທີມເພື່ອເລີ່ມນັບໃໝ່ແຍກຕາມເທີມ'));
+    hd.appendChild(mk('div', 'tsm', 'ຕອນນີ້ລະບົບນັບທຸກຊົ່ວໂມງຮຽນທີ່ມີ ເປີດເທີມເພື່ອເລີ່ມນັບໃໝ່ແຍກຕາມເທີມ'));
     box.appendChild(hd);
     var f = mk('div', 'tcard');
     f.appendChild(mk('div', 'tlbl', 'ຊື່ເທີມ'));
@@ -1329,7 +1329,7 @@ function renderTerm(){
     top.appendChild(tr);
     top.appendChild(mk('div', 'tsm', 'ເລີ່ມ ' + d.open.from));
     var st3 = mk('div', 't3');
-    [[held, 'ຄາບທີ່ສອນ', ''], [tch, 'ອາຈານບໍ່ຂຶ້ນສອນ', 'pu'], [over, 'ຄົນເກີນເກນ', over ? 'rd' : '']].forEach(function(x){
+    [[held, 'ຊົ່ວໂມງຮຽນທີ່ສອນ', ''], [tch, 'ອາຈານບໍ່ຂຶ້ນສອນ', 'pu'], [over, 'ຄົນເກີນເກນ', over ? 'rd' : '']].forEach(function(x){
       var c = mk('div', 'tst ' + x[2]); c.appendChild(mk('b', '', String(x[0]))); c.appendChild(mk('span', '', x[1])); st3.appendChild(c);
     });
     top.appendChild(st3);
@@ -1337,7 +1337,7 @@ function renderTerm(){
     box.appendChild(top);
     box.appendChild(mk('div', 'tsec', 'ແຍກຕາມວິຊາ'));
     var lst = mk('div', 'tcard tl');
-    if (!live.length) lst.appendChild(mk('div', 'tsm', 'ຍັງບໍ່ມີຄາບທີ່ສອນໃນເທີມນີ້'));
+    if (!live.length) lst.appendChild(mk('div', 'tsm', 'ຍັງບໍ່ມີຊົ່ວໂມງຮຽນທີ່ສອນໃນເທີມນີ້'));
     live.forEach(function(x){
       var r = mk('div', 'trw');
       var l = mk('div', 'tgr'); l.appendChild(mk('b', '', x.name));
@@ -1360,7 +1360,7 @@ function renderTerm(){
     box.appendChild(rb);
     var cl = mk('button', 'tclose', '🔒 ປິດເທີມ'); cl.type = 'button';
     cl.onclick = function(){
-      if (!window.confirm('ປິດ ' + d.open.name + ' ?\nລະບົບຈະສ້າງແຖບສະຫຼຸບແຍກຕາມວິຊາໃນ Google Sheet ແລ້ວປິດເທີມ (ນັບຄາບໃໝ່ຕໍ່ເມື່ອເປີດເທີມໃໝ່)')) return;
+      if (!window.confirm('ປິດ ' + d.open.name + ' ?\nລະບົບຈະສ້າງແຖບສະຫຼຸບແຍກຕາມວິຊາໃນ Google Sheet ແລ້ວປິດເທີມ (ນັບຊົ່ວໂມງຮຽນໃໝ່ຕໍ່ເມື່ອເປີດເທີມໃໝ່)')) return;
       cl.disabled = true; cl.textContent = 'ກຳລັງສ້າງສະຫຼຸບ...';
       api({ api: 'termClose', id: d.open.id }).then(function(r){
         if (r.status === 'ok' || r.status === 'done'){ termChanged(); term.data = null; window.alert('ປິດເທີມແລ້ວ · ສ້າງ ' + (r.tabs || 0) + ' ແຖບສະຫຼຸບໃນ Google Sheet'); loadTerm(); return; }
