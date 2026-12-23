@@ -161,6 +161,11 @@
   .rsn{flex-wrap:wrap;align-items:center;margin:4px 0 6px}
   #snack{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:50;background:#1d2433;color:#fff;border-radius:14px;padding:10px 8px 10px 16px;display:flex;align-items:center;gap:10px;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:92vw}
   #snack button{width:auto;margin:0;border:0;background:none;color:#8fb4ff;font-weight:800;font-size:14px;min-height:40px;padding:0 12px;cursor:pointer}
+  .tmain2{font-size:17px;font-weight:800}
+  .tmrow{display:grid;grid-template-columns:1fr;gap:8px;margin:12px 0 4px}
+  .tmf{display:flex;align-items:center;gap:10px}.tmf span{flex:1;font-size:14px;font-weight:700;color:#4a5a7a}
+  .tmf input{width:150px;flex:none;min-height:46px;font:inherit;border:1.5px solid #dde4f1;border-radius:12px;padding:6px;background:#f4f7fd;color:inherit}
+  .tmmsg{color:#d33;font-size:13px;font-weight:600;min-height:1.2em;margin:4px 0}
 </style>
 </head>
 <body>
@@ -168,9 +173,9 @@
 <div id="setup" class="wrap setup">
   <h1 class="ttl">ລະບົບສະແກນເຂົ້າຮຽນ</h1>
   <div class="card">
-    <label>ລະຫັດ</label>
+    <label>ID</label>
     <input id="code" inputmode="numeric" autocomplete="username" placeholder="ລະຫັດຂອງທ່ານ">
-    <label>ລະຫັດຜ່ານພິເສດ</label>
+    <label>ລະຫັດຜ່ານ</label>
     <input id="pass" type="password" inputmode="numeric" autocomplete="current-password" placeholder="ລະຫັດຜ່ານສ່ວນຕົວ">
     <button id="start">ເລີ່ມສະແກນ</button>
     <button id="forget" class="link" type="button">ລ້າງຂໍ້ມູນທີ່ຈື່ໄວ້</button>
@@ -185,6 +190,7 @@
   <div class="menu hidden" id="avMenu" role="menu">
    <div class="who" id="avWho"></div>
    <button type="button" class="mi" id="avAnn" role="menuitem">📢 ປະກາດແຈ້ງເຕືອນ</button>
+   <button type="button" class="mi" id="avTm" role="menuitem">⏱ ເວລາເປີດ-ປິດສະແກນ</button>
    <button type="button" class="mi" id="avReload" role="menuitem">🔄 ໂຫຼດຂໍ້ມູນໃໝ່</button>
    <button type="button" class="mi" id="stop" role="menuitem">⏹ ຢຸດສະແກນ / ອອກຈາກລະບົບ</button>
   </div></div>
@@ -205,6 +211,7 @@
   <div id="absBody"></div>
  </div>
  <div id="vAnn" class="hidden"><div id="annBody"></div></div>
+ <div id="vTm" class="hidden"><div id="tmBody"></div></div>
  <div id="vTerm" class="hidden"><div id="termBody"></div></div>
  <div id="vMem" class="hidden">
   <div class="vh"><h2>ສະມາຊິກ</h2><span class="dlab" id="memCount"></span></div>
@@ -229,11 +236,16 @@
 
 <script>
 var $ = function(id){ return document.getElementById(id); };
-function load(k){ try { return localStorage.getItem(k) || ''; } catch(e){ return ''; } }
-function save(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+function load(k){ try { return localStorage.getItem(SP + k) || ''; } catch(e){ return ''; } }
+function save(k, v){ try { localStorage.setItem(SP + k, v); } catch(e){} }
 
 // <<< ວາງລິ້ງ Apps Script (/exec) ຂອງທ່ານຢູ່ບ່ອນນີ້ ບ່ອນດຽວ ແລ້ວນັກຮຽນ/ຫົວໜ້າບໍ່ຕ້ອງໃສ່ລິ້ງອີກ
 var API_URL = 'https://script.google.com/macros/s/AKfycbyzNU6LE5y_EvAE742CITsHJPuYEYCPZKedQpX1V7q5LodGthuVbd0T14f0BnDXXIBHhg/exec';
+// ຫຼາຍຫ້ອງ: ລິ້ງທີ່ມີ ?room=ລະຫັດ ຈະໃຊ້ລະບົບສູນກາງ ສ່ວນລິ້ງທີ່ບໍ່ມີ ?room ຈະໃຊ້ຫ້ອງເດີມ (API_URL ຂ້າງເທິງ)
+var CENTRAL_URL = 'https://script.google.com/macros/s/AKfycbxEbyW7yRU-6U50RUPZxhlPDP5IaQFQnUlvnLe1xoaK1w8Pg6kkF-Kmh0uClwgLGMsRpQ/exec';
+var ROOM = (function(){ try { return String(new URLSearchParams(location.search).get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12); } catch (e) { return ''; } })();
+if (ROOM) API_URL = CENTRAL_URL;
+var SP = ROOM ? 'r' + ROOM + '_' : '';
 
 $('code').value = load('lcode');
 $('pass').value = load('lpass');
@@ -248,6 +260,7 @@ function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
 function call(params){
   var u = new URL(API_URL);
   Object.keys(params).forEach(function(k){ u.searchParams.set(k, params[k]); });
+  if (ROOM) u.searchParams.set('room', ROOM);
   return fetch(u.toString()).then(function(r){ return r.json(); });
 }
 
@@ -719,11 +732,11 @@ function decide(it, decision, card){
 
 // ---- ເມນູລຸ່ມ (ສະແກນ / ຂາດຮຽນ / ຂໍລາ) ----
 var curTab = 'Scan', lastRoom = 'Abs';
-var TITLES = { Scan: 'ສະແກນ', Abs: 'ຫ້ອງ', Mem: 'ຫ້ອງ', Term: 'ຫ້ອງ', Ann: 'ປະກາດ', Fund: 'ເງິນຄັງຫ້ອງ', Leave: 'ຄຳຂໍລາ' };
+var TITLES = { Scan: 'ສະແກນ', Abs: 'ຫ້ອງ', Mem: 'ຫ້ອງ', Term: 'ຫ້ອງ', Ann: 'ປະກາດ', Tm: 'ເວລາສະແກນ', Fund: 'ເງິນຄັງຫ້ອງ', Leave: 'ຄຳຂໍລາ' };
 function showTab(t){
   curTab = t;
   if (t === 'Abs' || t === 'Mem' || t === 'Term') lastRoom = t;
-  ['Scan', 'Abs', 'Mem', 'Term', 'Ann', 'Fund', 'Leave'].forEach(function(x){ $('v' + x).classList.toggle('hidden', x !== t); });
+  ['Scan', 'Abs', 'Mem', 'Term', 'Ann', 'Tm', 'Fund', 'Leave'].forEach(function(x){ $('v' + x).classList.toggle('hidden', x !== t); });
   var room = (t === 'Abs' || t === 'Mem' || t === 'Term');
   $('roomSeg').classList.toggle('hidden', !room);
   $('sgAbs').classList.toggle('on', t === 'Abs'); $('sgMem').classList.toggle('on', t === 'Mem'); $('sgTerm').classList.toggle('on', t === 'Term');
@@ -741,6 +754,7 @@ function showTab(t){
   if (t === 'Mem') loadMem();
   if (t === 'Term') loadTerm();
   if (t === 'Ann') loadAnn();
+  if (t === 'Tm') loadTm();
   if (t === 'Fund') loadFund();
   if (t === 'Leave') openLeave();
   window.scrollTo(0, 0);
@@ -1413,6 +1427,74 @@ function showReport(r){
 $('sgTerm').onclick = function(){ showTab('Term'); };
 
 // ================= ປະກາດແຈ້ງເຕືອນ (ສອບ / ທົ່ວໄປ / ດ່ວນ) =================
+
+// ---- ເວລາເປີດ-ປິດສະແກນ (ແຍກຈາກເວລາຮຽນ) ----
+var tm = { data: null, day: 0 };
+var TM_DAYS = [[1, 'ຈັນ'], [2, 'ອັງຄານ'], [3, 'ພຸດ'], [4, 'ພະຫັດ'], [5, 'ສຸກ'], [6, 'ເສົາ'], [7, 'ອາທິດ']];
+function loadTm(){
+  var box = $('tmBody');
+  if (!tm.day){ var g = new Date().getDay(); tm.day = g === 0 ? 7 : g; }
+  if (tm.data) renderTm(); else box.textContent = 'ກຳລັງໂຫຼດ...';
+  api({ api: 'scanTimes' }).then(function(r){
+    if (r.status !== 'ok'){ if (!tm.data) box.textContent = 'ໂຫຼດບໍ່ສຳເລັດ (ຕ້ອງ Deploy Code.gs ເວີຊັນໃໝ່ກ່ອນ)'; return; }
+    tm.data = r; if (curTab === 'Tm') renderTm();
+  }).catch(function(){ if (!tm.data) box.textContent = 'ເຊື່ອມຕໍ່ບໍ່ໄດ້'; });
+}
+function renderTm(){
+  var box = $('tmBody'); box.innerHTML = '';
+  var info = mk('div', 'tcard');
+  info.appendChild(mk('div', 'tlbl', 'ເວລາຮຽນ ກັບ ເວລາສະແກນ ແຍກກັນ'));
+  info.appendChild(mk('div', 'sm2', 'ເວລາຮຽນ (ເຊັ່ນ 08:00–09:40) ສະແດງໃຫ້ນັກຮຽນເຫັນຕາມຕາຕະລາງ ແລະ ແກ້ຢູ່ຊີດ. ໜ້ານີ້ແກ້ສະເພາະເວລາ ເປີດ/ປິດສະແກນ ແລະ ເວລາທີ່ນັບວ່າ "ມາສາຍ".'));
+  box.appendChild(info);
+  var chips = mk('div', 'chips');
+  TM_DAYS.forEach(function(d){
+    var c = mk('button', 'chip' + (tm.day === d[0] ? ' on' : ''), d[1]); c.type = 'button';
+    c.onclick = function(){ tm.day = d[0]; renderTm(); };
+    chips.appendChild(c);
+  });
+  box.appendChild(chips);
+  var list = tm.data.days[tm.day] || [];
+  if (!list.length) box.appendChild(mk('div', 'tcard', 'ມື້ນີ້ບໍ່ມີຊົ່ວໂມງຮຽນ'));
+  list.forEach(function(p){
+    var card = mk('div', 'tcard');
+    card.appendChild(mk('div', 'tmain2', p.subject + (p.room ? ' · ' + p.room : '')));
+    card.appendChild(mk('div', 'sm2', '🕘 ເວລາຮຽນ ' + p.start + ' – ' + p.end));
+    var f = {};
+    function field(key, label, val){
+      var w = mk('label', 'tmf'); w.appendChild(mk('span', '', label));
+      var i = document.createElement('input'); i.type = 'time'; i.value = val; i.required = true; f[key] = i; w.appendChild(i); return w;
+    }
+    var row = mk('div', 'tmrow');
+    row.appendChild(field('open', 'ເປີດສະແກນ', p.open)); row.appendChild(field('late', 'ມາສາຍຫຼັງ', p.late)); row.appendChild(field('close', 'ປິດສະແກນ', p.close));
+    card.appendChild(row);
+    var msg = mk('div', 'tmmsg', '');
+    card.appendChild(msg);
+    var acts = mk('div', 'aacts');
+    var sv = mk('button', 'abtn', 'ບັນທຶກ'); sv.type = 'button';
+    var base = { day: String(tm.day), start: p.start, end: p.end, subject: p.subject };
+    function done(r, okTxt){
+      sv.disabled = false;
+      if (r.status === 'ok'){ termChanged(); tm.data = null; loadTm(); return; }
+      msg.textContent = r.status === 'badorder' ? 'ເວລາບໍ່ຖືກລຳດັບ: ເປີດ < ມາສາຍຫຼັງ ≤ ປິດ' : r.status === 'badtime' ? 'ກະລຸນາໃສ່ເວລາໃຫ້ຄົບ' : 'ບັນທຶກບໍ່ສຳເລັດ';
+    }
+    sv.onclick = function(){
+      msg.textContent = '';
+      if (!f.open.value || !f.late.value || !f.close.value){ msg.textContent = 'ກະລຸນາໃສ່ເວລາໃຫ້ຄົບ'; return; }
+      if (!(f.open.value < f.close.value && f.late.value > f.open.value && f.late.value <= f.close.value)){ msg.textContent = 'ເວລາບໍ່ຖືກລຳດັບ: ເປີດ < ມາສາຍຫຼັງ ≤ ປິດ'; return; }
+      sv.disabled = true; msg.textContent = 'ກຳລັງບັນທຶກ...';
+      api(Object.assign({ api: 'scanSet', open: f.open.value, late: f.late.value, close: f.close.value }, base)).then(done).catch(function(){ sv.disabled = false; msg.textContent = 'ເຊື່ອມຕໍ່ບໍ່ໄດ້'; });
+    };
+    acts.appendChild(sv);
+    if (p.custom){
+      var rs = mk('button', 'abtn d', 'ຄືນຄ່າເດີມ'); rs.type = 'button';
+      rs.onclick = function(){ rs.disabled = true; api(Object.assign({ api: 'scanSet', reset: '1' }, base)).then(done).catch(function(){ rs.disabled = false; msg.textContent = 'ເຊື່ອມຕໍ່ບໍ່ໄດ້'; }); };
+      acts.appendChild(rs);
+    }
+    card.appendChild(acts);
+    if (!p.custom) card.appendChild(mk('div', 'sm2', 'ຄ່າເລີ່ມຕົ້ນ: ເປີດກ່ອນເລີ່ມ ' + tm.data.early + ' ນາທີ, ມາສາຍຫຼັງເວລາຈົບ, ປິດຫຼັງຈົບ ' + tm.data.lateMin + ' ນາທີ'));
+    box.appendChild(card);
+  });
+}
 var ann = { data: null, form: null };
 var ANN_T = { exam: ['📝', 'ສອບ', 'a-exam'], gen: ['🔔', 'ທົ່ວໄປ', 'a-gen'], urgent: ['❗', 'ດ່ວນ', 'a-urg'] };
 function loadAnn(){
@@ -1502,6 +1584,7 @@ function annForm(f){
   return c;
 }
 $('avAnn').onclick = function(){ closeMenu(); showTab('Ann'); };
+$('avTm').onclick = function(){ closeMenu(); showTab('Tm'); };
 initCache();
 </script>
 </body>
