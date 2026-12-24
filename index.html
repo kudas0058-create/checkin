@@ -166,6 +166,9 @@
   .tmf{display:flex;align-items:center;gap:10px}.tmf span{flex:1;font-size:14px;font-weight:700;color:#4a5a7a}
   .tmf input{width:150px;flex:none;min-height:46px;font:inherit;border:1.5px solid #dde4f1;border-radius:12px;padding:6px;background:#f4f7fd;color:inherit}
   .tmmsg{color:#d33;font-size:13px;font-weight:600;min-height:1.2em;margin:4px 0}
+  .cdpv{max-width:300px;margin:0 auto 14px}
+  .cdr{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:14px}.cdr span{width:92px;flex:none;font-weight:600}.cdr input[type=range]{flex:1}
+  .cdk{display:flex;gap:16px;flex-wrap:wrap;margin:10px 0;font-size:14px}.cdk label{display:flex;gap:6px;align-items:center}
 </style>
 </head>
 <body>
@@ -173,9 +176,9 @@
 <div id="setup" class="wrap setup">
   <h1 class="ttl">ລະບົບສະແກນເຂົ້າຮຽນ</h1>
   <div class="card">
-    <label>ID</label>
+    <label>ລະຫັດ</label>
     <input id="code" inputmode="numeric" autocomplete="username" placeholder="ລະຫັດຂອງທ່ານ">
-    <label>ລະຫັດຜ່ານ</label>
+    <label>ລະຫັດຜ່ານພິເສດ</label>
     <input id="pass" type="password" inputmode="numeric" autocomplete="current-password" placeholder="ລະຫັດຜ່ານສ່ວນຕົວ">
     <button id="start">ເລີ່ມສະແກນ</button>
     <button id="forget" class="link" type="button">ລ້າງຂໍ້ມູນທີ່ຈື່ໄວ້</button>
@@ -190,6 +193,7 @@
   <div class="menu hidden" id="avMenu" role="menu">
    <div class="who" id="avWho"></div>
    <button type="button" class="mi" id="avAnn" role="menuitem">📢 ປະກາດແຈ້ງເຕືອນ</button>
+   <button type="button" class="mi" id="avCd" role="menuitem">🪪 ບັດສະແກນນັກຮຽນ</button>
    <button type="button" class="mi" id="avTm" role="menuitem">⏱ ເວລາເປີດ-ປິດສະແກນ</button>
    <button type="button" class="mi" id="avReload" role="menuitem">🔄 ໂຫຼດຂໍ້ມູນໃໝ່</button>
    <button type="button" class="mi" id="stop" role="menuitem">⏹ ຢຸດສະແກນ / ອອກຈາກລະບົບ</button>
@@ -211,6 +215,7 @@
   <div id="absBody"></div>
  </div>
  <div id="vAnn" class="hidden"><div id="annBody"></div></div>
+ <div id="vCd" class="hidden"><div id="cdBody"></div></div>
  <div id="vTm" class="hidden"><div id="tmBody"></div></div>
  <div id="vTerm" class="hidden"><div id="termBody"></div></div>
  <div id="vMem" class="hidden">
@@ -732,11 +737,11 @@ function decide(it, decision, card){
 
 // ---- ເມນູລຸ່ມ (ສະແກນ / ຂາດຮຽນ / ຂໍລາ) ----
 var curTab = 'Scan', lastRoom = 'Abs';
-var TITLES = { Scan: 'ສະແກນ', Abs: 'ຫ້ອງ', Mem: 'ຫ້ອງ', Term: 'ຫ້ອງ', Ann: 'ປະກາດ', Tm: 'ເວລາສະແກນ', Fund: 'ເງິນຄັງຫ້ອງ', Leave: 'ຄຳຂໍລາ' };
+var TITLES = { Scan: 'ສະແກນ', Abs: 'ຫ້ອງ', Mem: 'ຫ້ອງ', Term: 'ຫ້ອງ', Ann: 'ປະກາດ', Tm: 'ເວລາສະແກນ', Cd: 'ບັດສະແກນ', Fund: 'ເງິນຄັງຫ້ອງ', Leave: 'ຄຳຂໍລາ' };
 function showTab(t){
   curTab = t;
   if (t === 'Abs' || t === 'Mem' || t === 'Term') lastRoom = t;
-  ['Scan', 'Abs', 'Mem', 'Term', 'Ann', 'Tm', 'Fund', 'Leave'].forEach(function(x){ $('v' + x).classList.toggle('hidden', x !== t); });
+  ['Scan', 'Abs', 'Mem', 'Term', 'Ann', 'Tm', 'Cd', 'Fund', 'Leave'].forEach(function(x){ $('v' + x).classList.toggle('hidden', x !== t); });
   var room = (t === 'Abs' || t === 'Mem' || t === 'Term');
   $('roomSeg').classList.toggle('hidden', !room);
   $('sgAbs').classList.toggle('on', t === 'Abs'); $('sgMem').classList.toggle('on', t === 'Mem'); $('sgTerm').classList.toggle('on', t === 'Term');
@@ -755,6 +760,7 @@ function showTab(t){
   if (t === 'Term') loadTerm();
   if (t === 'Ann') loadAnn();
   if (t === 'Tm') loadTm();
+  if (t === 'Cd') loadCd();
   if (t === 'Fund') loadFund();
   if (t === 'Leave') openLeave();
   window.scrollTo(0, 0);
@@ -1583,6 +1589,203 @@ function annForm(f){
   c.appendChild(save); c.appendChild(cn);
   return c;
 }
+// ---- QR encoder (byte mode, EC level M, versions 1-6) ----
+var QR = (function(){
+  var EXP = [], LOG = [];
+  (function(){ var x = 1; for (var i = 0; i < 255; i++){ EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 256) x ^= 0x11d; } for (i = 255; i < 512; i++) EXP[i] = EXP[i - 255]; })();
+  function mul(a, b){ return (a && b) ? EXP[LOG[a] + LOG[b]] : 0; }
+  function rsGen(n){ var g = [1]; for (var i = 0; i < n; i++){ var ng = []; for (var j = 0; j <= g.length; j++) ng[j] = (g[j] || 0) ^ mul(g[j - 1] || 0, EXP[i]); g = ng; } return g; }
+  function rsEnc(data, n){ var g = rsGen(n), r = []; for (var i = 0; i < n; i++) r[i] = 0;
+    data.forEach(function(d){ var f = d ^ r[0]; r.shift(); r.push(0); for (var i = 0; i < n; i++) r[i] ^= mul(g[i + 1], f); }); return r; }
+  // [ecPerBlock, blocks1, data1, blocks2, data2]
+  var VT = [null, [10,1,16,0,0], [16,1,28,0,0], [26,1,44,0,0], [18,2,32,0,0], [24,2,43,0,0], [16,4,27,0,0]];
+  var ALIGN = [null, [], [6,18], [6,22], [6,26], [6,30], [6,34]];
+  function utf8(s){ var o = []; unescape(encodeURIComponent(s)).split('').forEach(function(c){ o.push(c.charCodeAt(0)); }); return o; }
+  function make(text){
+    var bytes = utf8(String(text)), v, t;
+    for (v = 1; v <= 6; v++){ t = VT[v]; if (bytes.length <= t[1] * t[2] + t[3] * t[4] - 2) break; }
+    if (v > 6) return null;
+    t = VT[v]; var total = t[1] * t[2] + t[3] * t[4], bits = [];
+    function put(val, n){ for (var i = n - 1; i >= 0; i--) bits.push((val >> i) & 1); }
+    put(4, 4); put(bytes.length, 8); bytes.forEach(function(b){ put(b, 8); });
+    for (var k = 0; k < 4 && bits.length < total * 8; k++) bits.push(0);
+    while (bits.length % 8) bits.push(0);
+    var cw = []; for (var i = 0; i < bits.length; i += 8){ var b = 0; for (var j = 0; j < 8; j++) b = (b << 1) | bits[i + j]; cw.push(b); }
+    for (var pd = 0; cw.length < total; pd++) cw.push(pd % 2 ? 0x11 : 0xec);
+    var blocks = [], pos = 0;
+    for (i = 0; i < t[1]; i++){ blocks.push(cw.slice(pos, pos + t[2])); pos += t[2]; }
+    for (i = 0; i < t[3]; i++){ blocks.push(cw.slice(pos, pos + t[4])); pos += t[4]; }
+    var ecs = blocks.map(function(b){ return rsEnc(b, t[0]); }), fin = [], mx = Math.max(t[2], t[4]);
+    for (i = 0; i < mx; i++) blocks.forEach(function(b){ if (i < b.length) fin.push(b[i]); });
+    for (i = 0; i < t[0]; i++) ecs.forEach(function(e){ fin.push(e[i]); });
+    var n = 17 + 4 * v, M = [], R = [];
+    for (i = 0; i < n; i++){ M.push([]); R.push([]); for (j = 0; j < n; j++){ M[i].push(0); R[i].push(false); } }
+    function set(r, c, val){ if (r < 0 || c < 0 || r >= n || c >= n) return; M[r][c] = val ? 1 : 0; R[r][c] = true; }
+    function finder(r, c){ for (var y = -1; y <= 7; y++) for (var x = -1; x <= 7; x++){
+      var on = (y >= 0 && y <= 6 && (x === 0 || x === 6)) || (x >= 0 && x <= 6 && (y === 0 || y === 6)) || (y >= 2 && y <= 4 && x >= 2 && x <= 4); set(r + y, c + x, on); } }
+    finder(0, 0); finder(0, n - 7); finder(n - 7, 0);
+    for (i = 8; i < n - 8; i++){ set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+    var ap = ALIGN[v];
+    ap.forEach(function(r){ ap.forEach(function(c){
+      if (R[r][c]) return;
+      for (var y = -2; y <= 2; y++) for (var x = -2; x <= 2; x++) set(r + y, c + x, Math.max(Math.abs(x), Math.abs(y)) !== 1); }); });
+    set(n - 8, 8, 1);
+    for (i = 0; i < 9; i++){ if (!R[8][i]) set(8, i, 0); if (!R[i][8]) set(i, 8, 0); }
+    for (i = 0; i < 8; i++){ if (!R[8][n - 1 - i]) set(8, n - 1 - i, 0); if (!R[n - 1 - i][8]) set(n - 1 - i, 8, 0); }
+    var data = []; fin.forEach(function(b){ for (var k = 7; k >= 0; k--) data.push((b >> k) & 1); });
+    var cells = [], di = 0, up = true;
+    for (var col = n - 1; col > 0; col -= 2){
+      if (col === 6) col--;
+      for (var rr = 0; rr < n; rr++){ var r = up ? n - 1 - rr : rr;
+        for (var cc = 0; cc < 2; cc++){ var c = col - cc; if (!R[r][c]) cells.push([r, c, di < data.length ? data[di++] : 0]); } }
+      up = !up;
+    }
+    var best = null, bestS = 1e9;
+    for (var mask = 0; mask < 8; mask++){
+      var G = M.map(function(row){ return row.slice(); });
+      cells.forEach(function(q){ var r = q[0], c = q[1], m = false;
+        if (mask === 0) m = (r + c) % 2 === 0; else if (mask === 1) m = r % 2 === 0; else if (mask === 2) m = c % 3 === 0;
+        else if (mask === 3) m = (r + c) % 3 === 0; else if (mask === 4) m = (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+        else if (mask === 5) m = (r * c) % 2 + (r * c) % 3 === 0; else if (mask === 6) m = ((r * c) % 2 + (r * c) % 3) % 2 === 0;
+        else m = ((r + c) % 2 + (r * c) % 3) % 2 === 0;
+        G[r][c] = q[2] ^ (m ? 1 : 0); });
+      var f = (0 << 3) | mask, rem = f; for (i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >> 9) * 0x537);
+      var fb = ((f << 10) | (rem & 0x3ff)) ^ 0x5412;
+      for (i = 0; i < 15; i++){ var bit = (fb >> i) & 1;
+        if (i < 6) G[i][8] = bit; else if (i < 8) G[i + 1][8] = bit; else G[n - 15 + i][8] = bit;
+        if (i < 8) G[8][n - 1 - i] = bit; else if (i < 9) G[8][15 - i] = bit; else G[8][14 - i] = bit; }
+      G[n - 8][8] = 1;
+      var s = pen(G, n); if (s < bestS){ bestS = s; best = G; }
+    }
+    return best;
+  }
+  function pen(G, n){
+    var s = 0, i, j, run;
+    for (var d = 0; d < 2; d++) for (i = 0; i < n; i++){ run = 1;
+      for (j = 1; j < n; j++){ var a = d ? G[j][i] : G[i][j], b = d ? G[j - 1][i] : G[i][j - 1];
+        if (a === b) run++; else { if (run >= 5) s += run - 2; run = 1; } }
+      if (run >= 5) s += run - 2; }
+    for (i = 0; i < n - 1; i++) for (j = 0; j < n - 1; j++){ var v = G[i][j]; if (v === G[i][j + 1] && v === G[i + 1][j] && v === G[i + 1][j + 1]) s += 3; }
+    var pa = [1,0,1,1,1,0,1,0,0,0,0], pb = [0,0,0,0,1,0,1,1,1,0,1];
+    for (d = 0; d < 2; d++) for (i = 0; i < n; i++) for (j = 0; j + 11 <= n; j++){
+      var ma = true, mb = true;
+      for (var k = 0; k < 11; k++){ var x = d ? G[j + k][i] : G[i][j + k]; if (x !== pa[k]) ma = false; if (x !== pb[k]) mb = false; }
+      if (ma) s += 40; if (mb) s += 40; }
+    var dark = 0; for (i = 0; i < n; i++) for (j = 0; j < n; j++) dark += G[i][j];
+    s += Math.floor(Math.abs(dark * 100 / (n * n) - 50) / 5) * 10;
+    return s;
+  }
+  function svg(text, fg, bg){
+    var G = make(text); if (!G) return '';
+    var n = G.length, q = 4, d = '';
+    for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (G[r][c]) d += 'M' + (c + q) + ' ' + (r + q) + 'h1v1h-1z';
+    var sz = n + q * 2;
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + sz + ' ' + sz + '" shape-rendering="crispEdges" width="100%" height="100%"><rect width="' + sz + '" height="' + sz + '" fill="' + (bg || '#fff') + '"/><path d="' + d + '" fill="' + (fg || '#000') + '"/></svg>';
+  }
+  return { make: make, svg: svg };
+})();
+
+// ---- ບັດສະແກນ: QR ສ້າງໃນແອັບ + ພື້ນຫຼັງຈາກຫົວໜ້າຫ້ອງ ----
+function cdSrc(id){ return id ? 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w1000' : ''; }
+function cardNode(cfg, code, name, bgOverride){
+  cfg = cfg || {};
+  var bg = bgOverride || cdSrc(cfg.bg);
+  var box = document.createElement('div'); box.className = 'cdbox' + (bg ? '' : ' cdnobg');
+  if (bg){ var im = document.createElement('img'); im.className = 'cdbg'; im.alt = ''; im.src = bg; box.appendChild(im); }
+  var x = cfg.x == null ? 50 : cfg.x, y = cfg.y == null ? 50 : cfg.y, s = cfg.s == null ? 46 : cfg.s;
+  var q = document.createElement('div'); q.className = 'cdq';
+  q.style.cssText = 'left:' + x + '%;top:' + y + '%;width:' + s + '%';
+  var plate = document.createElement('div'); plate.className = 'cdp' + (cfg.plate === 0 ? ' np' : '');
+  var svg = document.createElement('div'); svg.className = 'cdsvg'; svg.innerHTML = QR.svg(String(code || ''), '#000', cfg.plate === 0 ? 'transparent' : '#fff');
+  plate.appendChild(svg); q.appendChild(plate);
+  if (cfg.name !== 0 || cfg.code !== 0){
+    var t = document.createElement('div'); t.className = 'cdt'; t.style.color = cfg.tc || '#fff';
+    if (cfg.name !== 0){ var a = document.createElement('b'); a.textContent = name || ''; t.appendChild(a); }
+    if (cfg.code !== 0){ var c = document.createElement('span'); c.textContent = code || ''; t.appendChild(c); }
+    q.appendChild(t);
+  }
+  box.appendChild(q);
+  return box;
+}
+var CD_CSS = '.cdbox{position:relative;width:100%;border-radius:20px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.25);background:#1e293b;line-height:0}' +
+ '.cdbox.cdnobg{aspect-ratio:5/8;background:linear-gradient(160deg,var(--ac,#2563eb),var(--ac2,#1d4ed8))}' +
+ '.cdbg{display:block;width:100%;height:auto}' +
+ '.cdq{position:absolute;transform:translate(-50%,-50%);line-height:1.2;text-align:center}' +
+ '.cdp{background:#fff;border-radius:8%;padding:4%;box-shadow:0 2px 8px rgba(0,0,0,.18)}.cdp.np{background:none;box-shadow:none;padding:0}' +
+ '.cdsvg{width:100%;aspect-ratio:1/1;line-height:0}' +
+ '.cdt{margin-top:8%;text-shadow:0 1px 3px rgba(0,0,0,.45)}.cdt b{display:block;font-size:clamp(12px,4.2vw,18px);white-space:nowrap}.cdt span{display:block;font-size:clamp(11px,3.6vw,15px);opacity:.92;letter-spacing:1px}';
+(function(){ var st = document.createElement('style'); st.textContent = CD_CSS; document.head.appendChild(st); })();
+
+
+// ---- ບັດສະແກນ (ອັບໂຫຼດພື້ນຫຼັງ + ຕຳແໜ່ງ QR) ----
+var cd = { cfg: null, img: '', remove: false };
+function postApi(body){
+  var b = Object.assign({ token: token }, ROOM ? { room: ROOM } : {}, body);
+  return fetch(API_URL, { method: 'POST', body: JSON.stringify(b) }).then(function(r){ return r.json(); });
+}
+function cdResize(file){
+  return new Promise(function(res, rej){
+    var u = URL.createObjectURL(file), im = new Image();
+    im.onload = function(){
+      var k = Math.min(1, 1000 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+      c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg', 0.86));
+    };
+    im.onerror = function(){ URL.revokeObjectURL(u); rej(new Error('img')); }; im.src = u;
+  });
+}
+function loadCd(){
+  var box = $('cdBody');
+  if (cd.cfg) renderCd(); else box.textContent = 'ກຳລັງໂຫຼດ...';
+  api({ api: 'cardGet' }).then(function(r){
+    if (r.status !== 'ok'){ if (!cd.cfg) box.textContent = 'ໂຫຼດບໍ່ສຳເລັດ (ຕ້ອງ Deploy Code.gs ເວີຊັນໃໝ່ກ່ອນ)'; return; }
+    if (!cd.cfg) { cd.cfg = r.card; if (curTab === 'Cd') renderCd(); }
+  }).catch(function(){ if (!cd.cfg) box.textContent = 'ເຊື່ອມຕໍ່ບໍ່ໄດ້'; });
+}
+function renderCd(){
+  var box = $('cdBody'), c = cd.cfg; box.innerHTML = '';
+  var info = mk('div', 'tcard');
+  info.appendChild(mk('div', 'tlbl', 'ບັດສະແກນຂອງນັກຮຽນ'));
+  info.appendChild(mk('div', 'sm2', 'ອອກແບບພື້ນຫຼັງໃນ Canva ແລ້ວອັບໂຫຼດຮູບທີ່ນີ້ ເວັ້ນບ່ອນຫວ່າງໄວ້ໃຫ້ QR. ແອັບນັກຮຽນຈະສ້າງ QR ແລະໃສ່ຊື່ໃຫ້ແຕ່ລະຄົນເອງ. ປ່ຽນລະຫັດ/ເພີ່ມຄົນ ບໍ່ຕ້ອງອອກແບບໃໝ່.'));
+  box.appendChild(info);
+  var card = mk('div', 'tcard'), pv = mk('div', 'cdpv'); card.appendChild(pv);
+  function draw(){ pv.innerHTML = ''; pv.appendChild(cardNode(c, '670001', 'ຊື່ ນັກຮຽນ', cd.img || '')); }
+  draw();
+  var file = document.createElement('input'); file.type = 'file'; file.accept = 'image/*'; file.style.display = 'none';
+  var pick = mk('button', 'abtn', cd.img || c.bg ? 'ປ່ຽນຮູບພື້ນຫຼັງ' : 'ເລືອກຮູບພື້ນຫຼັງ'); pick.type = 'button';
+  pick.onclick = function(){ file.click(); };
+  file.onchange = function(){ if (!file.files[0]) return; cdResize(file.files[0]).then(function(d){ cd.img = d; cd.remove = false; renderCd(); }, function(){ msg.textContent = 'ອ່ານຮູບບໍ່ໄດ້'; }); };
+  function slider(label, key, lo, hi){
+    var r = mk('div', 'cdr'), i = document.createElement('input'); i.type = 'range'; i.min = lo; i.max = hi; i.value = c[key];
+    i.oninput = function(){ c[key] = +i.value; draw(); };
+    r.appendChild(mk('span', '', label)); r.appendChild(i); return r;
+  }
+  card.appendChild(slider('ຕຳແໜ່ງ ແນວຕັ້ງ', 'y', 5, 95)); card.appendChild(slider('ຕຳແໜ່ງ ແນວນອນ', 'x', 5, 95)); card.appendChild(slider('ຂະໜາດ QR', 's', 15, 90));
+  var ks = mk('div', 'cdk');
+  [['plate', 'ພື້ນຂາວຮອງ QR'], ['name', 'ສະແດງຊື່'], ['code', 'ສະແດງລະຫັດ']].forEach(function(k){
+    var l = mk('label'), i = document.createElement('input'); i.type = 'checkbox'; i.checked = c[k[0]] !== 0;
+    i.onchange = function(){ c[k[0]] = i.checked ? 1 : 0; draw(); }; l.appendChild(i); l.appendChild(document.createTextNode(k[1])); ks.appendChild(l);
+  });
+  var tcl = mk('label'), tci = document.createElement('input'); tci.type = 'color'; tci.value = c.tc || '#ffffff';
+  tci.oninput = function(){ c.tc = tci.value; draw(); }; tcl.appendChild(document.createTextNode('ສີຕົວອັກສອນ ')); tcl.appendChild(tci); ks.appendChild(tcl);
+  card.appendChild(ks);
+  var msg = mk('div', 'tmmsg', ''); card.appendChild(msg);
+  var acts = mk('div', 'aacts'), sv = mk('button', 'abtn', 'ບັນທຶກ'); sv.type = 'button';
+  sv.onclick = function(){
+    sv.disabled = true; msg.textContent = 'ກຳລັງບັນທຶກ...';
+    var body = { api: 'cardSet', x: c.x, y: c.y, s: c.s, plate: c.plate === 0 ? 0 : 1, name: c.name === 0 ? 0 : 1, code: c.code === 0 ? 0 : 1, tc: c.tc };
+    if (cd.img) body.img = cd.img; if (cd.remove) body.removeBg = 1;
+    postApi(body).then(function(r){
+      sv.disabled = false;
+      if (r.status === 'ok'){ cd.cfg = r.card; cd.img = ''; cd.remove = false; renderCd(); $('cdBody').insertBefore(mk('div', 'tmmsg', '✓ ບັນທຶກແລ້ວ ນັກຮຽນຈະເຫັນເມື່ອໂຫຼດແອັບໃໝ່'), $('cdBody').children[1]); }
+      else msg.textContent = r.status === 'toobig' ? 'ຮູບໃຫຍ່ເກີນ ລອງຮູບທີ່ນ້ອຍລົງ' : r.status === 'badtoken' ? 'ເຂົ້າສູ່ລະບົບໃໝ່' : 'ບັນທຶກບໍ່ສຳເລັດ';
+    }).catch(function(){ sv.disabled = false; msg.textContent = 'ເຊື່ອມຕໍ່ບໍ່ໄດ້'; });
+  };
+  acts.appendChild(pick); acts.appendChild(sv);
+  if (c.bg || cd.img){ var rm = mk('button', 'abtn', 'ລຶບພື້ນຫຼັງ'); rm.type = 'button'; rm.onclick = function(){ cd.img = ''; cd.remove = true; c.bg = ''; renderCd(); }; acts.appendChild(rm); }
+  card.appendChild(acts); card.appendChild(file); box.appendChild(card);
+}
+$('avCd').onclick = function(){ closeMenu(); showTab('Cd'); };
 $('avAnn').onclick = function(){ closeMenu(); showTab('Ann'); };
 $('avTm').onclick = function(){ closeMenu(); showTab('Tm'); };
 initCache();
