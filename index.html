@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="google" content="notranslate">
+<meta name="color-scheme" content="light dark">
 <title>ສະແກນເຊັກຊື່</title>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <style>
@@ -1707,7 +1708,7 @@ function cardNode(cfg, code, name, bgOverride){
   box.appendChild(q);
   return box;
 }
-var CD_CSS = '.cdbox{position:relative;width:100%;border-radius:20px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.25);background:#1e293b;line-height:0}' +
+var CD_CSS = '.cdbox{color-scheme:only light;forced-color-adjust:none;position:relative;width:100%;border-radius:20px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.25);background:#1e293b;line-height:0}' +
  '.cdbox.cdnobg{aspect-ratio:5/8;background:linear-gradient(160deg,var(--ac,#2563eb),var(--ac2,#1d4ed8))}' +
  '.cdbg{display:block;width:100%;height:auto}' +
  '.cdq{position:absolute;transform:translate(-50%,-50%);line-height:1.2;text-align:center}' +
