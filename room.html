@@ -62,7 +62,7 @@
   .chips button.chip{width:auto;margin:0;padding:9px 14px;font-size:14px;font-weight:600;white-space:nowrap;border-radius:99px;border:2px solid #cfd8ea;background:#fff;color:#222}
   .chips button.chip.on{background:#2a62c9;border-color:#2a62c9;color:#fff}
   .tri{display:flex;gap:8px;margin:10px 0}.tri div{flex:1;background:#fff;border-radius:16px;padding:10px 4px;text-align:center;font-size:12px;color:#444}.tri b{display:block;font-size:26px}
-  .ab{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:9px 12px;margin-top:7px}.ab .c{width:58px;font-weight:700;font-size:14px}.ab .nm{flex:1;font-size:14px}
+  .ab{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:9px 12px;margin-top:7px}.ab .c{width:96px;flex:none;white-space:nowrap;font-weight:700;font-size:12.5px}.ab .nm{flex:1;font-size:14px}
   .ab.lvr{background:#f1f5fd}.tag{font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap}.t-ab{background:#fde4e1;color:#9b1c12}.t-lv{background:#e0e9fb;color:#1e3a8a}
   .info{background:#fff4e0;color:#7a3a0a;border-radius:14px;padding:10px 12px;font-size:13px;margin-bottom:8px}
   button.tick{background:#fff;color:#222;border:2px solid #cfd8ea;font-weight:700;font-size:16px;text-align:left;margin:0 0 10px}
@@ -78,7 +78,7 @@
   #mdl .mt{font-size:19px;font-weight:800;margin-bottom:6px}
   #log .row .ux{width:30px;height:30px;margin:-3px 0 -3px 4px;padding:0;border-radius:50%;background:rgba(255,255,255,.9);color:#9b1c12;font-size:14px;font-weight:800;flex:none}
   #log .row.undone{text-decoration:line-through;opacity:.7}
-  .mrow{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:10px 12px;margin-top:7px}.mrow .c{width:58px;font-weight:700;font-size:13.5px}.mrow .nm{flex:1;font-size:14px}
+  .mrow{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:10px 12px;margin-top:7px}.mrow .c{width:96px;flex:none;white-space:nowrap;font-weight:700;font-size:12.5px}.mrow .nm{flex:1;font-size:14px}
   .t-mok{background:#dff3e6;color:#14532d}
   #mdl .big4{display:flex;gap:8px;margin:10px 0}#mdl .big4 div{flex:1;background:#f3f6fc;border-radius:14px;padding:8px 2px;text-align:center;font-size:12px;color:#444}#mdl .big4 b{display:block;font-size:24px}
   #mdl .sbj{display:flex;justify-content:space-between;align-items:center;background:#f3f6fc;border-radius:12px;padding:8px 12px;margin-top:6px;font-size:14px}
@@ -177,7 +177,7 @@
   <h1 class="ttl">ລະບົບສະແກນເຂົ້າຮຽນ</h1>
   <div class="card">
     <label>ລະຫັດ</label>
-    <input id="code" inputmode="numeric" autocomplete="username" placeholder="ລະຫັດຂອງທ່ານ">
+    <input id="code" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="username" placeholder="ລະຫັດຂອງທ່ານ">
     <label>ລະຫັດຜ່ານພິເສດ</label>
     <input id="pass" type="password" inputmode="numeric" autocomplete="current-password" placeholder="ລະຫັດຜ່ານສ່ວນຕົວ">
     <button id="start">ເລີ່ມສະແກນ</button>
@@ -342,7 +342,7 @@ function begin(code, pass){
   }
 }
 $('start').onclick = function(){
-  var code = $('code').value.trim(), pass = $('pass').value.trim();
+  var code = $('code').value.replace(/\s+/g, '').toUpperCase(), pass = $('pass').value.trim();
   var msg = $('msg'); msg.textContent = '';
   if (API_URL.indexOf('/exec') < 0){ msg.textContent = 'ຍັງບໍ່ໄດ້ໃສ່ລິ້ງລະບົບໃນໄຟລ໌ (API_URL)'; return; }
   if (!code || !pass){ msg.textContent = 'ກະລຸນາຕື່ມລະຫັດ ແລະ ລະຫັດຜ່ານ'; return; }
@@ -509,7 +509,7 @@ $('flip').onclick = function(){
 function extractCode(t){
   t = String(t).trim();
   var m = t.match(/[?&]code=([^&#]+)/);
-  return m ? decodeURIComponent(m[1]) : t;
+  return (m ? decodeURIComponent(m[1]) : t).replace(/\s+/g, '').toUpperCase();
 }
 
 function onScan(text){
@@ -1749,7 +1749,7 @@ function renderCd(){
   info.appendChild(mk('div', 'sm2', 'ອອກແບບພື້ນຫຼັງໃນ Canva ແລ້ວອັບໂຫຼດຮູບທີ່ນີ້ ເວັ້ນບ່ອນຫວ່າງໄວ້ໃຫ້ QR. ແອັບນັກຮຽນຈະສ້າງ QR ແລະໃສ່ຊື່ໃຫ້ແຕ່ລະຄົນເອງ. ປ່ຽນລະຫັດ/ເພີ່ມຄົນ ບໍ່ຕ້ອງອອກແບບໃໝ່.'));
   box.appendChild(info);
   var card = mk('div', 'tcard'), pv = mk('div', 'cdpv'); card.appendChild(pv);
-  function draw(){ pv.innerHTML = ''; pv.appendChild(cardNode(c, '670001', 'ຊື່ ນັກຮຽນ', cd.img || '')); }
+  function draw(){ pv.innerHTML = ''; pv.appendChild(cardNode(c, '155N0646/26', 'ຊື່ ນັກຮຽນ', cd.img || '')); }
   draw();
   var file = document.createElement('input'); file.type = 'file'; file.accept = 'image/*'; file.style.display = 'none';
   var pick = mk('button', 'abtn', cd.img || c.bg ? 'ປ່ຽນຮູບພື້ນຫຼັງ' : 'ເລືອກຮູບພື້ນຫຼັງ'); pick.type = 'button';
