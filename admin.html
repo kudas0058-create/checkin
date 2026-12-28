@@ -12,12 +12,32 @@ button{font:inherit;font-weight:800;border:0;border-radius:12px;min-height:44px;
 </style></head><body><div class="w">
 <h1>ຜູ້ດູແລລະບົບ — ລາຍຊື່ຫ້ອງ</h1>
 <input id="key" type="password" placeholder="ລະຫັດຜູ້ດູແລ (ADMIN_KEY)" autocomplete="off">
-<p><button id="go" type="button" style="width:100%">ເບິ່ງລາຍຊື່ຫ້ອງ</button></p><div class="err" id="err"></div><div id="list"></div></div>
+<p><button id="go" type="button" style="width:100%">ເບິ່ງລາຍຊື່ຫ້ອງ</button></p><div class="err" id="err"></div><div id="st"></div><div id="list"></div></div>
 <script>
 var CENTRAL_URL = 'https://script.google.com/macros/s/AKfycbxEbyW7yRU-6U50RUPZxhlPDP5IaQFQnUlvnLe1xoaK1w8Pg6kkF-Kmh0uClwgLGMsRpQ/exec', $ = function(i){ return document.getElementById(i); };
 function api(p){ var u = new URL(CENTRAL_URL); Object.keys(p).forEach(function(k){ u.searchParams.set(k, p[k]); }); return fetch(u).then(function(r){ return r.json(); }); }
+function status(){
+  var box = $('st'); box.textContent = '';
+  api({ api: 'adminStatus', key: $('key').value }).then(function(r){
+    if (r.status !== 'ok') return;
+    var rows = [], bk = r.backup;
+    rows.push([r.backupTrigger ? '✅' : '⚠️', 'ສຳຮອງອັດຕະໂນມັດ', r.backupTrigger ? 'ເປີດຢູ່' : 'ຍັງບໍ່ເປີດ (Run setupBackup)']);
+    rows.push([!bk ? '⚠️' : (bk.fail > 0 || r.backupAgeHours > 36) ? '❌' : '✅', 'ສຳຮອງຄັ້ງລ່າສຸດ', bk ? bk.at + ' · ສຳເລັດ ' + bk.ok + (bk.fail ? ' · ລົ້ມເຫຼວ ' + bk.fail : '') : 'ຍັງບໍ່ເຄີຍ']);
+    rows.push([r.errors10m >= 5 ? '⚠️' : '✅', 'ຂໍ້ຜິດພາດ 10 ນາທີຜ່ານມາ', String(r.errors10m)]);
+    rows.push([r.lastError ? 'ℹ️' : '✅', 'ຂໍ້ຜິດພາດລ່າສຸດ', r.lastError ? r.lastError.at + ' · ' + r.lastError.api + ' · ' + r.lastError.msg : 'ບໍ່ມີ']);
+    rows.push(['📧', 'ສົ່ງແຈ້ງເຕືອນໄປທີ່', r.alertTo || '-']);
+    rows.forEach(function(x){
+      var d = document.createElement('div'); d.className = 'r';
+      var g = document.createElement('div'); g.className = 'g';
+      var b = document.createElement('b'); b.textContent = x[0] + ' ' + x[1];
+      var s = document.createElement('small'); s.textContent = x[2];
+      g.appendChild(b); g.appendChild(s); d.appendChild(g); box.appendChild(d);
+    });
+  }).catch(function(){});
+}
 function load(){
   $('err').textContent = '';
+  status();
   api({ api: 'adminRooms', key: $('key').value }).then(function(r){
     if (r.status !== 'ok'){ $('err').textContent = r.status === 'badkey' ? 'ລະຫັດບໍ່ຖືກ' : r.status === 'locked' ? 'ລອງຜິດຫຼາຍ ລໍຖ້າ 10 ນາທີ' : 'ຜິດພາດ'; return; }
     var box = $('list'); box.textContent = '';
